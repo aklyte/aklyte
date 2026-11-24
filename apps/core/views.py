@@ -1,5 +1,6 @@
 from functools import wraps
 from django.conf import settings
+from django.shortcuts import render
 from decimal import Decimal
 from django.db.models import Q
 from django.db.models import Avg
@@ -1686,3 +1687,13 @@ def faqs(request):
 
 def privacy_policy(request):
     return render(request, "storefront/privacy_policy.html")
+
+
+def pricing(request):
+    return render(request, "storefront/pricing.html")
+
+def terms_and_conditions(request):
+    return render(request, "storefront/terms_and_conditions.html")
+
+def refund_policy(request):
+    return render(request, "storefront/refund_policy.html")

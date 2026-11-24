@@ -14,6 +14,19 @@ urlpatterns = [
     path("faqs/", views.faqs, name="faqs"),
     path("privacy-policy/", views.privacy_policy, name="privacy_policy"),
 
+    path("pricing/", views.pricing, name="pricing"),
+
+    path(
+        "terms-and-conditions/",
+        views.terms_and_conditions,
+        name="terms_and_conditions"
+    ),
+
+    path(
+        "refund-policy/",
+        views.refund_policy,
+        name="refund_policy"
+    ),
     path("management/support/", views.management_support_tickets, name="management_support_tickets"),
     path("management/reviews/", views.management_reviews, name="management_reviews"),
     path(

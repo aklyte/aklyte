@@ -1,0 +1,363 @@
+
+{% extends "base.html" %}
+
+{% block title %}Terms & Conditions | AKLYTE{% endblock %}
+
+{% block content %}
+
+<style>
+/* =================================
+   AKLYTE TERMS & CONDITIONS
+================================= */
+
+.terms-page {
+    background: #f5f7fb;
+    padding-bottom: 80px;
+}
+
+.terms-hero {
+    background: #0b1830;
+    color: white;
+    padding: 85px 20px;
+    text-align: center;
+}
+
+.terms-hero .tag {
+    color: #60a5fa;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-weight: 700;
+}
+
+.terms-hero h1 {
+    font-size: clamp(34px, 5vw, 48px);
+    font-weight: 800;
+    margin: 18px 0;
+}
+
+.terms-hero p {
+    color: #cbd5e1;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+.terms-wrapper {
+    max-width: 1000px;
+    margin: 55px auto;
+    padding: 0 22px;
+}
+
+.terms-document {
+    background: white;
+    padding: 45px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, .04);
+}
+
+.terms-document .intro {
+    font-size: 16px;
+    color: #475569;
+    line-height: 1.9;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 25px;
+    margin-bottom: 30px;
+}
+
+.terms-section {
+    margin-bottom: 32px;
+}
+
+.terms-section h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #123d70;
+    margin-bottom: 13px;
+}
+
+.terms-section p,
+.terms-section li {
+    font-size: 15px;
+    line-height: 1.9;
+    color: #64748b;
+}
+
+.terms-section ul {
+    padding-left: 25px;
+}
+
+.terms-section li {
+    margin-bottom: 9px;
+}
+
+.terms-section a {
+    color: #1769e0;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.terms-section a:hover {
+    text-decoration: underline;
+}
+
+.terms-note {
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 20px;
+    margin-top: 30px;
+    border-radius: 5px;
+}
+
+.terms-note p {
+    color: #1e40af;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.terms-contact {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 25px;
+    margin-top: 35px;
+}
+
+.terms-contact a {
+    color: #1769e0;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media(max-width: 650px) {
+    .terms-hero {
+        padding: 60px 18px;
+    }
+
+    .terms-wrapper {
+        margin: 30px auto;
+        padding: 0 14px;
+    }
+
+    .terms-document {
+        padding: 25px 20px;
+    }
+
+    .terms-section h2 {
+        font-size: 18px;
+    }
+}
+</style>
+
+<div class="terms-page">
+
+    <section class="terms-hero">
+
+        <div class="tag">Legal Information</div>
+
+        <h1>Terms & Conditions</h1>
+
+        <p>
+            Please read these terms carefully before using
+            the AKLYTE website or purchasing our products.
+        </p>
+
+    </section>
+
+    <main class="terms-wrapper">
+
+        <article class="terms-document">
+
+            <div class="intro">
+                Welcome to AKLYTE. These Terms and Conditions
+                govern your access to and use of our website,
+                digital products and services. By using our
+                website or purchasing a product, you agree
+                to these terms.
+            </div>
+
+            <section class="terms-section">
+                <h2>1. About AKLYTE</h2>
+
+                <p>
+                    AKLYTE operates a digital marketplace
+                    offering software projects, source code,
+                    web applications and developer resources.
+                </p>
+            </section>
+
+            <section class="terms-section">
+                <h2>2. Products and Services</h2>
+
+                <p>
+                    Products available on AKLYTE may include
+                    Django applications, Python projects,
+                    MERN stack applications, web development
+                    projects and other digital resources.
+                </p>
+
+                <p>
+                    Each product page provides relevant
+                    information about the product, features,
+                    requirements and included deliverables.
+                </p>
+            </section>
+
+            <section class="terms-section">
+                <h2>3. Customer Accounts</h2>
+
+                <p>
+                    Customers may need to create an account
+                    to purchase products and access order
+                    information.
+                </p>
+
+                <ul>
+                    <li>Provide accurate registration details.</li>
+                    <li>Keep account credentials confidential.</li>
+                    <li>Do not misuse another customer's account.</li>
+                    <li>Notify us of suspected unauthorised access.</li>
+                </ul>
+            </section>
+
+            <section class="terms-section">
+                <h2>4. Product Pricing and Payments</h2>
+
+                <p>
+                    Product prices are displayed on their
+                    respective product pages. Customers can
+                    review the total amount before completing
+                    checkout.
+                </p>
+
+                <p>
+                    Payments are processed through the
+                    payment gateway and payment methods
+                    available on the website.
+                </p>
+
+                <p>
+                    Orders are processed after successful
+                    payment verification.
+                </p>
+            </section>
+
+            <section class="terms-section">
+                <h2>5. Digital Product Delivery</h2>
+
+                <p>
+                    AKLYTE provides digital products
+                    electronically. Depending on the
+                    purchased product, delivery may include:
+                </p>
+
+                <ul>
+                    <li>Private GitHub repository access.</li>
+                    <li>Source code files.</li>
+                    <li>Installation instructions.</li>
+                    <li>Product documentation, where included.</li>
+                </ul>
+
+                <p>
+                    Customers should provide a valid GitHub
+                    account where repository access is part
+                    of the product delivery.
+                </p>
+            </section>
+
+            <section class="terms-section">
+                <h2>6. Intellectual Property and Usage Rights</h2>
+
+                <p>
+                    The ownership and permitted usage rights
+                    of purchased software products are
+                    determined by the applicable product
+                    licence or usage terms.
+                </p>
+
+                <p>
+                    Customers must not redistribute,
+                    resell or publicly share purchased
+                    source code unless expressly permitted
+                    by the applicable licence.
+                </p>
+            </section>
+
+            <section class="terms-section">
+                <h2>7. Acceptable Use</h2>
+
+                <p>
+                    Customers must not use AKLYTE for
+                    fraudulent, unlawful or unauthorised
+                    activities or attempt to interfere
+                    with the security and operation of
+                    the website.
+                </p>
+            </section>
+
+            <section class="terms-section">
+                <h2>8. Refunds and Cancellations</h2>
+
+                <p>
+                    Refund requests, duplicate payments
+                    and digital delivery issues are
+                    handled according to our
+                    <a href="{% url 'refund_policy' %}">
+                        Refund and Cancellation Policy
+                    </a>
+                    and applicable consumer protection laws.
+                </p>
+            </section>
+
+            <section class="terms-section">
+                <h2>9. Website Availability</h2>
+
+                <p>
+                    We aim to maintain website availability
+                    and reliable access to our services.
+                    However, temporary interruptions may
+                    occur due to maintenance, technical
+                    issues or circumstances beyond our control.
+                </p>
+            </section>
+
+            <section class="terms-section">
+                <h2>10. Changes to These Terms</h2>
+
+                <p>
+                    AKLYTE may update these Terms and
+                    Conditions when necessary. Updated
+                    terms will be published on this page.
+                </p>
+            </section>
+
+            <section class="terms-section">
+                <h2>11. Contact Information</h2>
+
+                <p>
+                    For questions regarding these Terms
+                    and Conditions, contact our support team.
+                </p>
+
+                <div class="terms-contact">
+                    <p><strong>Business:</strong> AKLYTE</p>
+                    <p>
+                        <strong>Email:</strong>
+                        <a href="mailto:aklyte200@gmail.com">
+                            aklyte200@gmail.com
+                        </a>
+                    </p>
+                    <p>
+                        <strong>Website:</strong>
+                        <a href="https://aklyte.com">
+                            https://aklyte.com
+                        </a>
+                    </p>
+                </div>
+            </section>
+
+        </article>
+
+    </main>
+
+</div>
+
+{% endblock %}

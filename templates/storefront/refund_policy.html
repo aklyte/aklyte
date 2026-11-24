@@ -1,0 +1,363 @@
+
+{% extends "base.html" %}
+
+{% block title %}Refund & Cancellation Policy | AKLYTE{% endblock %}
+
+{% block content %}
+
+<style>
+/* =================================
+   AKLYTE REFUND POLICY
+================================= */
+
+.refund-page {
+    background: #f8fafc;
+    padding-bottom: 80px;
+}
+
+.refund-hero {
+    background: linear-gradient(135deg, #102a43, #155e75);
+    padding: 85px 20px;
+    text-align: center;
+    color: white;
+}
+
+.refund-hero .eyebrow {
+    color: #a5f3fc;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-weight: 700;
+}
+
+.refund-hero h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 800;
+    margin: 18px 0;
+}
+
+.refund-hero p {
+    color: #cffafe;
+    font-size: 16px;
+    line-height: 1.8;
+    max-width: 700px;
+    margin: auto;
+}
+
+.refund-wrapper {
+    max-width: 1050px;
+    margin: 55px auto;
+    padding: 0 22px;
+}
+
+.refund-intro {
+    background: #ecfeff;
+    border: 1px solid #a5f3fc;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 30px;
+}
+
+.refund-intro h2 {
+    color: #155e75;
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.refund-intro p {
+    color: #475569;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.refund-content {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 40px;
+}
+
+.refund-item {
+    padding: 24px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.refund-item:first-child {
+    padding-top: 0;
+}
+
+.refund-item:last-child {
+    border-bottom: none;
+}
+
+.refund-item h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #155e75;
+    margin-bottom: 12px;
+}
+
+.refund-item p,
+.refund-item li {
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.refund-item ul {
+    padding-left: 25px;
+    margin-top: 12px;
+}
+
+.refund-item li {
+    margin-bottom: 9px;
+}
+
+.refund-item a {
+    color: #0891b2;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.refund-item a:hover {
+    text-decoration: underline;
+}
+
+.refund-contact {
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 14px;
+    padding: 28px;
+    margin-top: 30px;
+}
+
+.refund-contact h2 {
+    color: #115e59;
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+.refund-contact p {
+    color: #475569;
+    line-height: 1.8;
+}
+
+.refund-contact a {
+    color: #0f766e;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media(max-width: 650px) {
+    .refund-hero {
+        padding: 60px 18px;
+    }
+
+    .refund-wrapper {
+        margin: 30px auto;
+        padding: 0 14px;
+    }
+
+    .refund-content {
+        padding: 25px 20px;
+    }
+
+    .refund-item h2 {
+        font-size: 18px;
+    }
+}
+</style>
+
+<div class="refund-page">
+
+    <section class="refund-hero">
+
+        <div class="eyebrow">Customer Protection</div>
+
+        <h1>Refund & Cancellation Policy</h1>
+
+        <p>
+            We aim to provide a reliable purchasing
+            experience. Read our policy for information
+            about refunds, payment issues and digital delivery.
+        </p>
+
+    </section>
+
+    <main class="refund-wrapper">
+
+        <section class="refund-intro">
+
+            <h2>Our Refund Commitment</h2>
+
+            <p>
+                AKLYTE takes customer payment and delivery
+                issues seriously. Refund requests are
+                reviewed individually based on the
+                circumstances of the transaction,
+                applicable product terms and consumer
+                protection laws.
+            </p>
+
+        </section>
+
+        <article class="refund-content">
+
+            <section class="refund-item">
+                <h2>1. Digital Products</h2>
+
+                <p>
+                    AKLYTE primarily sells digital software
+                    projects, source code, web applications
+                    and developer resources. Products are
+                    delivered electronically rather than
+                    through physical shipping.
+                </p>
+            </section>
+
+            <section class="refund-item">
+                <h2>2. Refund Requests</h2>
+
+                <p>
+                    Customers may contact our support team
+                    if they experience payment issues,
+                    duplicate transactions, incorrect
+                    charges or problems receiving purchased
+                    digital products.
+                </p>
+
+                <p>
+                    Each request will be reviewed individually
+                    based on the transaction details,
+                    delivery status, applicable product terms
+                    and applicable consumer protection laws.
+                </p>
+            </section>
+
+            <section class="refund-item">
+                <h2>3. Duplicate Payments</h2>
+
+                <p>
+                    If a customer is charged more than once
+                    for the same order, they should contact
+                    AKLYTE support with the relevant order
+                    and transaction details.
+                </p>
+
+                <p>
+                    Verified duplicate charges will be
+                    handled through the appropriate refund
+                    process.
+                </p>
+            </section>
+
+            <section class="refund-item">
+                <h2>4. Failed Payments</h2>
+
+                <p>
+                    If a payment fails but the amount is
+                    debited from the customer's account,
+                    customers should contact their payment
+                    provider and AKLYTE support.
+                </p>
+
+                <p>
+                    We will review the transaction status
+                    and assist with the appropriate resolution.
+                </p>
+            </section>
+
+            <section class="refund-item">
+                <h2>5. Digital Delivery Issues</h2>
+
+                <p>
+                    If a customer does not receive the
+                    purchased source code, private GitHub
+                    repository invitation or other promised
+                    digital deliverables after successful
+                    payment, they should contact our
+                    support team.
+                </p>
+
+                <p>
+                    We will investigate the issue and
+                    arrange the appropriate resolution,
+                    including restoring delivery access
+                    where applicable.
+                </p>
+            </section>
+
+            <section class="refund-item">
+                <h2>6. Refund Processing</h2>
+
+                <p>
+                    Approved refunds will be initiated
+                    through the applicable payment method.
+                    The time required for the amount to
+                    appear in the customer's account may
+                    depend on the payment gateway and
+                    banking institution.
+                </p>
+            </section>
+
+            <section class="refund-item">
+                <h2>7. Order Cancellation</h2>
+
+                <p>
+                    Cancellation requests are reviewed
+                    based on the order status and whether
+                    digital delivery has already taken place.
+                    Customers should contact support as
+                    soon as possible if they need to
+                    request cancellation.
+                </p>
+            </section>
+
+            <section class="refund-item">
+                <h2>8. How to Request Support</h2>
+
+                <p>
+                    To help us investigate your request,
+                    please provide:
+                </p>
+
+                <ul>
+                    <li>Your registered email address.</li>
+                    <li>Your AKLYTE order number.</li>
+                    <li>Relevant payment transaction reference.</li>
+                    <li>A description of the issue.</li>
+                </ul>
+            </section>
+
+        </article>
+
+        <section class="refund-contact">
+
+            <h2>Need Help With a Refund?</h2>
+
+            <p>
+                Our support team can assist with payment,
+                order and digital delivery enquiries.
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                <a href="mailto:aklyte200@gmail.com">
+                    aklyte200@gmail.com
+                </a>
+            </p>
+
+            <p>
+                <strong>Website:</strong>
+                <a href="https://aklyte.com">
+                    https://aklyte.com
+                </a>
+            </p>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
