@@ -1697,3 +1697,43 @@ def terms_and_conditions(request):
 
 def refund_policy(request):
     return render(request, "storefront/refund_policy.html")
+
+
+from django.http import HttpResponse
+
+
+def robots_txt(request):
+    content = """User-agent: *
+Allow: /
+
+Sitemap: https://aklyte.com/sitemap.xml
+"""
+    return HttpResponse(content, content_type="text/plain")
+
+
+def sitemap_xml(request):
+    urls = [
+        "https://aklyte.com/",
+        "https://aklyte.com/about/",
+        "https://aklyte.com/contact/",
+        "https://aklyte.com/products/",
+        "https://aklyte.com/pricing/",
+        "https://aklyte.com/terms-and-conditions/",
+        "https://aklyte.com/privacy-policy/",
+        "https://aklyte.com/refund-policy/",
+    ]
+
+    xml_urls = "".join(
+        f"<url><loc>{url}</loc></url>"
+        for url in urls
+    )
+
+    content = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{xml_urls}
+</urlset>"""
+
+    return HttpResponse(
+        content,
+        content_type="application/xml"
+    )

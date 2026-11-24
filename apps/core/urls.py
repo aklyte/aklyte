@@ -116,4 +116,7 @@ urlpatterns = [
     path("management/categories/add/", views.management_category_add, name="management_category_add"),
     path("management/categories/<int:pk>/edit/", views.management_category_edit, name="management_category_edit"),
     path("management/categories/<int:pk>/delete/", views.management_category_delete, name="management_category_delete"),
+
+    path("robots.txt", views.robots_txt, name="robots_txt"),
+    path("sitemap.xml", views.sitemap_xml, name="sitemap_xml"),
 ]
