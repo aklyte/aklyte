@@ -1290,6 +1290,7 @@ def _razorpay_auth():
     return (settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET)
 
 
+
 def _mark_payment_captured(
     payment,
     provider_payment_id,
@@ -1297,6 +1298,56 @@ def _mark_payment_captured(
     webhook_verified=False,
     raw_event=None,
 ):
+    """Mark verified payment as captured without external delivery calls."""
+
+    with transaction.atomic():
+        locked = Payment.objects.select_for_update().get(pk=payment.pk)
+
+        locked.status = Payment.CAPTURED
+        if provider_payment_id:
+            locked.provider_payment_id = provider_payment_id
+
+        locked.signature_verified = (
+            locked.signature_verified or signature_verified
+        )
+        locked.webhook_verified = (
+            locked.webhook_verified or webhook_verified
+        )
+
+        if raw_event is not None:
+            locked.raw_event = raw_event
+
+        locked.save()
+
+        order = Order.objects.select_for_update().get(pk=locked.order_id)
+
+        if order.status != Order.PAID:
+            order.status = Order.PAID
+            order.save(update_fields=["status", "updated_at"])
+
+            # Create pending GitHub access records only.
+            # No email or GitHub API request is made here.
+            def create_pending_access_records(order_id=order.pk):
+                import logging
+
+                try:
+                    from .github_delivery import (
+                        create_access_records_for_paid_order,
+                    )
+
+                    paid_order = Order.objects.get(pk=order_id)
+                    create_access_records_for_paid_order(paid_order)
+
+                except Exception:
+                    logging.getLogger(__name__).exception(
+                        "Could not create GitHub access records for order %s",
+                        order_id,
+                    )
+
+            transaction.on_commit(create_pending_access_records)
+
+    return locked
+
     """Mark a verified payment as captured and trigger fulfillment once per order."""
     with transaction.atomic():
         locked = Payment.objects.select_for_update().get(pk=payment.pk)
