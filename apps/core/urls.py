@@ -28,6 +28,27 @@ urlpatterns = [
         name="refund_policy"
     ),
     path("management/support/", views.management_support_tickets, name="management_support_tickets"),
+    # Troubleshooting Centre
+    path(
+        "management/troubleshooting/",
+        views.management_troubleshooting,
+        name="management_troubleshooting",
+    ),
+    path(
+        "management/troubleshooting/add/",
+        views.management_troubleshooting_add,
+        name="management_troubleshooting_add",
+    ),
+    path(
+        "management/troubleshooting/<int:pk>/edit/",
+        views.management_troubleshooting_edit,
+        name="management_troubleshooting_edit",
+    ),
+    path(
+        "management/troubleshooting/<int:pk>/toggle/",
+        views.management_troubleshooting_toggle,
+        name="management_troubleshooting_toggle",
+    ),
     path("management/reviews/", views.management_reviews, name="management_reviews"),
     path(
         "management/reviews/add/",

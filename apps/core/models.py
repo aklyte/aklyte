@@ -431,3 +431,140 @@ class SupportTicketAttachment(models.Model):
 
     def __str__(self):
         return f"Attachment for Ticket #{self.ticket_id}"
+
+
+class TroubleshootingCategory(models.Model):
+    name = models.CharField(max_length=120, unique=True)
+    slug = models.SlugField(max_length=140, unique=True, blank=True)
+    description = models.TextField(blank=True)
+    icon_class = models.CharField(max_length=80, blank=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["sort_order", "name"]
+        verbose_name_plural = "Troubleshooting categories"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name
+
+
+class TroubleshootingArticle(models.Model):
+    CUSTOMER = "customer"
+    AKLYTE = "aklyte"
+    EXTERNAL = "external"
+
+    RESPONSIBILITY_CHOICES = [
+        (CUSTOMER, "Customer-side issue"),
+        (AKLYTE, "AKLYTE-side issue"),
+        (EXTERNAL, "External service issue"),
+    ]
+
+    category = models.ForeignKey(
+        TroubleshootingCategory,
+        on_delete=models.PROTECT,
+        related_name="articles"
+    )
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=220, unique=True, blank=True)
+    error_code = models.CharField(max_length=80, blank=True, db_index=True)
+    short_description = models.CharField(max_length=300, blank=True)
+
+    example_screenshot = models.ImageField(
+        upload_to="troubleshooting/screenshots/",
+        blank=True,
+        null=True
+    )
+
+    what_happened = models.TextField()
+    possible_causes = models.TextField()
+    step_by_step_solution = models.TextField()
+    prevention_tips = models.TextField()
+    retry_instruction = models.TextField(blank=True)
+
+    responsibility = models.CharField(
+        max_length=20,
+        choices=RESPONSIBILITY_CHOICES,
+        default=CUSTOMER,
+        db_index=True
+    )
+
+    related_articles = models.ManyToManyField(
+        "self",
+        blank=True,
+        symmetrical=False,
+        related_name="related_from"
+    )
+
+    is_published = models.BooleanField(default=False, db_index=True)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["sort_order", "title"]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.title
+
+
+class TroubleshootingIncident(models.Model):
+    INVESTIGATING = "investigating"
+    IDENTIFIED = "identified"
+    MONITORING = "monitoring"
+    RESOLVED = "resolved"
+
+    STATUS_CHOICES = [
+        (INVESTIGATING, "Investigating"),
+        (IDENTIFIED, "Issue identified"),
+        (MONITORING, "Monitoring"),
+        (RESOLVED, "Resolved"),
+    ]
+
+    SERVICE_CHOICES = [
+        ("github", "GitHub"),
+        ("razorpay", "Razorpay"),
+        ("email", "Email provider"),
+        ("cloud_storage", "Cloud storage"),
+        ("database", "Database"),
+        ("hosting", "Hosting"),
+        ("api", "External API"),
+        ("aklyte", "AKLYTE platform"),
+        ("other", "Other"),
+    ]
+
+    service = models.CharField(
+        max_length=30,
+        choices=SERVICE_CHOICES
+    )
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default=INVESTIGATING
+    )
+
+    is_active = models.BooleanField(default=True)
+    started_at = models.DateTimeField(default=timezone.now)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+
+    def __str__(self):
+        return f"{self.get_service_display()} — {self.title}"

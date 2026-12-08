@@ -30,7 +30,14 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from .forms import CategoryForm, ProductForm, CustomerRegistrationForm, CustomerProfileForm, ScreenshotForm, validate_pdf_upload, validate_image_upload
-from .models import Category, Product, ProductScreenshot, ProductDocument, CustomerProfile, Cart, CartItem, Order, OrderItem, Payment, GitHubAccess, AdminProfile, AuditLog, Coupon, CouponRedemption, ProductReview, SupportTicket, SupportTicketAttachment
+from .models import (
+    Category, Product, ProductScreenshot, ProductDocument,
+    CustomerProfile, Cart, CartItem, Order, OrderItem, Payment,
+    GitHubAccess, AdminProfile, AuditLog, Coupon, CouponRedemption,
+    ProductReview, SupportTicket, SupportTicketAttachment,
+    TroubleshootingCategory, TroubleshootingArticle,
+    TroubleshootingIncident,
+)
 
 def staff_required(view_func):
     return user_passes_test(lambda u: u.is_authenticated and u.is_active and u.is_staff,
@@ -973,7 +980,10 @@ def product_review_create(request, order_item_id):
 
 @staff_role_required(AdminProfile.SUPER_ADMIN, AdminProfile.SUPPORT_MANAGER)
 def management_support_tickets(request):
-    all_tickets = SupportTicket.objects.select_related("user", "order")
+    all_tickets = SupportTicket.objects.select_related(
+                "user",
+                "order",
+                ).prefetch_related("attachments")
 
     if request.method == "POST":
         ticket = get_object_or_404(
@@ -1824,3 +1834,172 @@ def sitemap_xml(request):
         content,
         content_type="application/xml"
     )
+
+
+@staff_role_required(AdminProfile.SUPER_ADMIN, AdminProfile.SUPPORT_MANAGER)
+def management_troubleshooting(request):
+    articles = TroubleshootingArticle.objects.select_related(
+        "category"
+    ).order_by("category__sort_order", "sort_order", "title")
+
+    categories = TroubleshootingCategory.objects.all()
+    incidents = TroubleshootingIncident.objects.all()[:10]
+
+    search = request.GET.get("q", "").strip()
+    category_id = request.GET.get("category", "").strip()
+
+    if search:
+        articles = articles.filter(
+            Q(title__icontains=search)
+            | Q(error_code__icontains=search)
+            | Q(short_description__icontains=search)
+        )
+
+    if category_id.isdigit():
+        articles = articles.filter(category_id=int(category_id))
+
+    return render(request, "management/troubleshooting_list.html", {
+        "articles": articles,
+        "categories": categories,
+        "incidents": incidents,
+        "search": search,
+        "selected_category": category_id,
+    })
+
+
+@staff_role_required(AdminProfile.SUPER_ADMIN, AdminProfile.SUPPORT_MANAGER)
+def management_troubleshooting_add(request):
+    categories = TroubleshootingCategory.objects.filter(is_active=True)
+
+    if request.method == "POST":
+        category_id = request.POST.get("category")
+        category = get_object_or_404(categories, pk=category_id)
+
+        title = request.POST.get("title", "").strip()
+        screenshot = request.FILES.get("example_screenshot")
+
+        if not title:
+            messages.error(request, "Article title is required.")
+        elif len(title) > 200:
+            messages.error(request, "Article title is too long.")
+        else:
+            article = TroubleshootingArticle(
+                category=category,
+                title=title,
+                error_code=request.POST.get("error_code", "").strip(),
+                short_description=request.POST.get("short_description", "").strip(),
+                what_happened=request.POST.get("what_happened", "").strip(),
+                possible_causes=request.POST.get("possible_causes", "").strip(),
+                step_by_step_solution=request.POST.get("step_by_step_solution", "").strip(),
+                prevention_tips=request.POST.get("prevention_tips", "").strip(),
+                retry_instruction=request.POST.get("retry_instruction", "").strip(),
+                responsibility=request.POST.get("responsibility", TroubleshootingArticle.CUSTOMER),
+                is_published=request.POST.get("is_published") == "on",
+            )
+
+            if screenshot:
+                try:
+                    validate_image_upload(screenshot)
+                    article.example_screenshot = screenshot
+                except ValidationError as exc:
+                    messages.error(request, " ".join(exc.messages))
+                    return render(request, "management/troubleshooting_form.html", {
+                        "article": None,
+                        "categories": categories,
+                    })
+
+            if not all([
+                article.what_happened,
+                article.possible_causes,
+                article.step_by_step_solution,
+                article.prevention_tips,
+            ]):
+                messages.error(request, "Complete all required article sections.")
+            else:
+                article.save()
+                record_audit(
+                    request,
+                    "Created troubleshooting article",
+                    f"Article: {article.title}"
+                )
+                messages.success(request, "Troubleshooting article created.")
+                return redirect("management_troubleshooting")
+
+    return render(request, "management/troubleshooting_form.html", {
+        "article": None,
+        "categories": categories,
+    })
+
+
+@staff_role_required(AdminProfile.SUPER_ADMIN, AdminProfile.SUPPORT_MANAGER)
+def management_troubleshooting_edit(request, pk):
+    article = get_object_or_404(TroubleshootingArticle, pk=pk)
+    categories = TroubleshootingCategory.objects.filter(is_active=True)
+
+    if request.method == "POST":
+        category = get_object_or_404(
+            categories,
+            pk=request.POST.get("category")
+        )
+
+        title = request.POST.get("title", "").strip()
+        screenshot = request.FILES.get("example_screenshot")
+
+        if not title or len(title) > 200:
+            messages.error(request, "Enter a valid article title.")
+        else:
+            article.category = category
+            article.title = title
+            article.error_code = request.POST.get("error_code", "").strip()
+            article.short_description = request.POST.get("short_description", "").strip()
+            article.what_happened = request.POST.get("what_happened", "").strip()
+            article.possible_causes = request.POST.get("possible_causes", "").strip()
+            article.step_by_step_solution = request.POST.get("step_by_step_solution", "").strip()
+            article.prevention_tips = request.POST.get("prevention_tips", "").strip()
+            article.retry_instruction = request.POST.get("retry_instruction", "").strip()
+            article.responsibility = request.POST.get("responsibility", TroubleshootingArticle.CUSTOMER)
+            article.is_published = request.POST.get("is_published") == "on"
+
+            if screenshot:
+                try:
+                    validate_image_upload(screenshot)
+                    article.example_screenshot = screenshot
+                except ValidationError as exc:
+                    messages.error(request, " ".join(exc.messages))
+                    return render(request, "management/troubleshooting_form.html", {
+                        "article": article,
+                        "categories": categories,
+                    })
+
+            article.save()
+            record_audit(
+                request,
+                "Updated troubleshooting article",
+                f"Article: {article.title}"
+            )
+            messages.success(request, "Troubleshooting article updated.")
+            return redirect("management_troubleshooting")
+
+    return render(request, "management/troubleshooting_form.html", {
+        "article": article,
+        "categories": categories,
+    })
+
+
+@staff_role_required(AdminProfile.SUPER_ADMIN, AdminProfile.SUPPORT_MANAGER)
+def management_troubleshooting_toggle(request, pk):
+    if request.method != "POST":
+        return redirect("management_troubleshooting")
+
+    article = get_object_or_404(TroubleshootingArticle, pk=pk)
+    article.is_published = not article.is_published
+    article.save(update_fields=["is_published", "updated_at"])
+
+    record_audit(
+        request,
+        "Changed troubleshooting article publication",
+        f"Article: {article.title}; Published: {article.is_published}"
+    )
+
+    messages.success(request, "Article publication status updated.")
+    return redirect("management_troubleshooting")

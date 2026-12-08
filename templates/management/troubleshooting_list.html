@@ -1,0 +1,189 @@
+{% extends "management/base.html" %}
+
+{% block title %}Troubleshooting Centre{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h3 class="mb-1">Troubleshooting Centre</h3>
+            <p class="text-muted mb-0">
+                Manage troubleshooting articles and service incidents.
+            </p>
+        </div>
+
+        <a href="{% url 'management_troubleshooting_add' %}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Add Article
+        </a>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Search articles</label>
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        placeholder="Search title, error code..."
+                        value="{{ search }}"
+                    >
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select">
+                        <option value="">All categories</option>
+                        {% for category in categories %}
+                            <option
+                                value="{{ category.id }}"
+                                {% if selected_category == category.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-dark w-100">
+                        Search
+                    </button>
+                    <a href="{% url 'management_troubleshooting' %}"
+                       class="btn btn-outline-secondary">
+                        Reset
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Articles -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Troubleshooting Articles</h5>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Article</th>
+                            <th>Category</th>
+                            <th>Responsibility</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for article in articles %}
+                        <tr>
+                            <td>
+                                <strong>{{ article.title }}</strong>
+                                {% if article.error_code %}
+                                    <div class="small text-muted">
+                                        {{ article.error_code }}
+                                    </div>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ article.category.name }}</td>
+
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ article.get_responsibility_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if article.is_published %}
+                                    <span class="badge bg-success">Published</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Draft</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end">
+                                <a href="{% url 'management_troubleshooting_edit' article.pk %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'management_troubleshooting_toggle' article.pk %}"
+                                      class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-secondary">
+                                        {% if article.is_published %}
+                                            Unpublish
+                                        {% else %}
+                                            Publish
+                                        {% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                No troubleshooting articles found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Incidents -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Recent Service Incidents</h5>
+        </div>
+
+        <div class="card-body">
+            {% for incident in incidents %}
+                <div class="border-bottom py-3">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <div>
+                            <strong>{{ incident.title }}</strong>
+                            <div class="small text-muted">
+                                {{ incident.get_service_display }}
+                                · {{ incident.started_at|date:"d M Y, h:i A" }}
+                            </div>
+                        </div>
+
+                        <span class="badge
+                            {% if incident.status == 'resolved' %}
+                                bg-success
+                            {% elif incident.status == 'investigating' %}
+                                bg-danger
+                            {% else %}
+                                bg-warning text-dark
+                            {% endif %}">
+                            {{ incident.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted mb-0">
+                    No service incidents recorded.
+                </p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
