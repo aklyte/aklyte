@@ -298,6 +298,101 @@
         font-weight: 750;
     }
 
+    /* CUSTOMER UPLOADED ATTACHMENTS */
+
+.attachment-section {
+    margin-top: 18px;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #e3eaf3;
+    border-radius: 9px;
+}
+
+.attachment-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.attachment-heading strong {
+    color: #0b1f3a;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.attachment-count {
+    padding: 5px 10px;
+    background: #eaf2ff;
+    color: #1769e0;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.attachment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 14px;
+}
+
+.attachment-item {
+    overflow: hidden;
+    background: #f8faff;
+    border: 1px solid #e3eaf3;
+    border-radius: 9px;
+    transition: 0.2s ease;
+}
+
+.attachment-item:hover {
+    border-color: #1769e0;
+    box-shadow: 0 5px 14px rgba(23, 105, 224, 0.10);
+}
+
+.attachment-image-link {
+    display: block;
+    overflow: hidden;
+    background: #edf2f7;
+    aspect-ratio: 4 / 3;
+}
+
+.attachment-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.25s ease;
+}
+
+.attachment-item:hover .attachment-image {
+    transform: scale(1.04);
+}
+
+.attachment-footer {
+    padding: 10px;
+    text-align: center;
+}
+
+.attachment-open-link {
+    color: #1769e0;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.attachment-open-link:hover {
+    color: #1256bd;
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .attachment-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
     /* PREVIOUS RESPONSE */
 
     .previous-response {
@@ -643,7 +738,76 @@
 
                 {% endif %}
 
-            </div>
+                        </div>
+
+
+            <!-- CUSTOMER UPLOADED ATTACHMENTS -->
+
+            {% with attachments=ticket.attachments.all %}
+
+                {% if attachments %}
+
+                    <div class="attachment-section">
+
+                        <div class="attachment-heading">
+
+                            <strong>
+                                Customer Uploaded Images
+                            </strong>
+
+                            <span class="attachment-count">
+                                {{ attachments|length }} Image{{ attachments|length|pluralize }}
+                            </span>
+
+                        </div>
+
+                        <div class="attachment-grid">
+
+                            {% for attachment in attachments %}
+
+                                <div class="attachment-item">
+
+                                    <a
+                                        href="{{ attachment.image.url }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="attachment-image-link"
+                                        title="Open full-size image"
+                                    >
+
+                                        <img
+                                            src="{{ attachment.image.url }}"
+                                            alt="Customer attachment for ticket #{{ ticket.pk }}"
+                                            class="attachment-image"
+                                            loading="lazy"
+                                        >
+
+                                    </a>
+
+                                    <div class="attachment-footer">
+
+                                        <a
+                                            href="{{ attachment.image.url }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="attachment-open-link"
+                                        >
+                                            View Full Image
+                                        </a>
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            {% endwith %}
 
 
             <!-- PREVIOUS STAFF RESPONSE -->
