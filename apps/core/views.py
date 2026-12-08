@@ -1919,8 +1919,9 @@ def management_troubleshooting_add(request):
                 article.save()
                 record_audit(
                     request,
-                    "Created troubleshooting article",
-                    f"Article: {article.title}"
+                    "troubleshooting.article.created",
+                    article,
+                    f"Created article: {article.title}"
                 )
                 messages.success(request, "Troubleshooting article created.")
                 return redirect("management_troubleshooting")
@@ -1974,8 +1975,9 @@ def management_troubleshooting_edit(request, pk):
             article.save()
             record_audit(
                 request,
-                "Updated troubleshooting article",
-                f"Article: {article.title}"
+                "troubleshooting.article.updated",
+                article,
+                f"Updated article: {article.title}"
             )
             messages.success(request, "Troubleshooting article updated.")
             return redirect("management_troubleshooting")
@@ -1997,7 +1999,8 @@ def management_troubleshooting_toggle(request, pk):
 
     record_audit(
         request,
-        "Changed troubleshooting article publication",
+        "troubleshooting.article.publication_changed",
+        article,
         f"Article: {article.title}; Published: {article.is_published}"
     )
 
