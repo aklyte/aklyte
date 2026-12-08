@@ -7,6 +7,17 @@ urlpatterns = [
     path("account/support/new/", views.support_ticket_create, name="support_ticket_create"),
     path("account/support/<int:ticket_id>/", views.support_ticket_detail, name="support_ticket_detail"),
     path("account/review/<int:order_item_id>/", views.product_review_create, name="product_review_create"),
+    # Customer Troubleshooting Centre
+    path(
+        "account/support/knowledge-base/",
+        views.troubleshooting_home,
+        name="troubleshooting_home",
+    ),
+    path(
+        "account/support/knowledge-base/<slug:slug>/",
+        views.troubleshooting_article_detail,
+        name="troubleshooting_article_detail",
+    ),
 
     path("about/", views.about, name="about"),
     path("contact/", views.contact, name="contact"),

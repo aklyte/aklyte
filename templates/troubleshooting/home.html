@@ -1,0 +1,203 @@
+
+{% extends "base.html" %}
+
+{% block title %}Troubleshooting Centre | AKLYTE{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+
+        <!-- Page Header -->
+        <div class="text-center mb-5">
+            <h1 class="fw-bold">Troubleshooting Centre</h1>
+            <p class="text-muted mt-3">
+                Find solutions to common issues with purchases, payments,
+                GitHub access, project downloads and more.
+            </p>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="card border-0 shadow-sm p-4 mb-5">
+            <form method="GET">
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <input
+                            type="search"
+                            name="q"
+                            class="form-control form-control-lg"
+                            placeholder="Search error name, code or issue..."
+                            value="{{ search }}"
+                        >
+                    </div>
+
+                    <div class="col-md-3">
+                        <select name="category" class="form-select form-select-lg">
+                            <option value="">All Categories</option>
+                            {% for category in categories %}
+                                <option
+                                    value="{{ category.slug }}"
+                                    {% if selected_category == category.slug %}selected{% endif %}
+                                >
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Categories -->
+        <div class="mb-5">
+            <h3 class="fw-bold mb-4">Browse by Category</h3>
+
+            <div class="row g-3">
+                {% for category in categories %}
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a
+                            href="?category={{ category.slug }}"
+                            class="text-decoration-none text-dark"
+                        >
+                            <div class="card h-100 border-0 shadow-sm category-card">
+                                <div class="card-body p-3">
+                                    {% if category.icon_class %}
+                                        <i class="{{ category.icon_class }} fs-3 text-primary mb-3"></i>
+                                    {% endif %}
+
+                                    <h6 class="fw-semibold mb-2">
+                                        {{ category.name }}
+                                    </h6>
+
+                                    {% if category.description %}
+                                        <p class="text-muted small mb-0">
+                                            {{ category.description }}
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <p class="text-muted">No categories available.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Articles -->
+        <div>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">Troubleshooting Articles</h3>
+
+                {% if selected_category %}
+                    <a href="{% url 'troubleshooting_home' %}"
+                       class="btn btn-outline-secondary btn-sm">
+                        Clear Filter
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="row g-4">
+                {% for article in articles %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 border-0 shadow-sm article-card">
+                            <div class="card-body p-4">
+
+                                <span class="badge bg-light text-primary mb-3">
+                                    {{ article.category.name }}
+                                </span>
+
+                                <h5 class="fw-bold">
+                                    {{ article.title }}
+                                </h5>
+
+                                {% if article.error_code %}
+                                    <p class="small text-muted mb-2">
+                                        Error: {{ article.error_code }}
+                                    </p>
+                                {% endif %}
+
+                                <p class="text-muted">
+                                    {{ article.short_description|truncatewords:22 }}
+                                </p>
+
+                                <div class="mb-3">
+                                    {% if article.responsibility == "customer" %}
+                                        <span class="badge bg-info-subtle text-info-emphasis">
+                                            Customer-side
+                                        </span>
+                                    {% elif article.responsibility == "aklyte" %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis">
+                                            AKLYTE-side
+                                        </span>
+                                    {% elif article.responsibility == "external" %}
+                                        <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                                            External service
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <a
+                                    href="{% url 'troubleshooting_article_detail' article.slug %}"
+                                    class="btn btn-outline-primary"
+                                >
+                                    View Solution
+                                </a>
+
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <h5>No troubleshooting articles found</h5>
+                            <p class="text-muted">
+                                Try another search term or select a different category.
+                            </p>
+                            <a href="{% url 'troubleshooting_home' %}"
+                               class="btn btn-outline-primary">
+                                View All Articles
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Support CTA -->
+        <div class="card border-0 shadow-sm mt-5">
+            <div class="card-body text-center p-4">
+                <h4 class="fw-bold">Still need help?</h4>
+                <p class="text-muted">
+                    If you cannot find a solution, contact our support team.
+                </p>
+                <a href="{% url 'support_ticket_create' %}"
+                   class="btn btn-primary">
+                    Create Support Ticket
+                </a>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<style>
+    .category-card,
+    .article-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .category-card:hover,
+    .article-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.09) !important;
+    }
+</style>
+{% endblock %}

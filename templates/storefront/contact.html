@@ -87,12 +87,21 @@
         </div>
 
         <div class="col-md-6">
-            <div class="contact-card">
-                <h3>Help Center</h3>
-                <p>Find assistance with purchases, accounts and project delivery.</p>
-                <a class="contact-link" href="{% url 'help_center' %}">Visit Help Center</a>
-            </div>
-        </div>
+    <div class="contact-card">
+        <h3>Help Center</h3>
+        <p>Find assistance with purchases, accounts and project delivery.</p>
+
+        <a class="btn btn-primary mb-2"
+           href="{% url 'help_center' %}">
+            Visit Help Center
+        </a>
+
+        <a class="btn btn-outline-primary"
+           href="{% url 'troubleshooting_home' %}">
+            Troubleshooting Centre
+        </a>
+    </div>
+</div>
     </div>
 </section>
 {% endblock %}

@@ -2006,3 +2006,62 @@ def management_troubleshooting_toggle(request, pk):
 
     messages.success(request, "Article publication status updated.")
     return redirect("management_troubleshooting")
+
+
+def troubleshooting_home(request):
+    categories = TroubleshootingCategory.objects.filter(
+        is_active=True
+    ).order_by("sort_order", "name")
+
+    articles = TroubleshootingArticle.objects.filter(
+        is_published=True,
+        category__is_active=True
+    ).select_related("category").order_by(
+        "category__sort_order", "sort_order", "title"
+    )
+
+    search = request.GET.get("q", "").strip()
+    category_slug = request.GET.get("category", "").strip()
+
+    if search:
+        articles = articles.filter(
+            Q(title__icontains=search)
+            | Q(error_code__icontains=search)
+            | Q(short_description__icontains=search)
+        )
+
+    if category_slug:
+        articles = articles.filter(category__slug=category_slug)
+
+    return render(
+        request,
+        "troubleshooting/home.html",
+        {
+            "categories": categories,
+            "articles": articles,
+            "search": search,
+            "selected_category": category_slug,
+        }
+    )
+
+def troubleshooting_article_detail(request, slug):
+    article = get_object_or_404(
+        TroubleshootingArticle.objects.select_related("category"),
+        slug=slug,
+        is_published=True,
+        category__is_active=True
+    )
+
+    related_articles = article.related_articles.filter(
+        is_published=True,
+        category__is_active=True
+    )[:5]
+
+    return render(
+        request,
+        "troubleshooting/article_detail.html",
+        {
+            "article": article,
+            "related_articles": related_articles,
+        }
+    )
