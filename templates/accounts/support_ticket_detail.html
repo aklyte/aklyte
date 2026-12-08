@@ -98,6 +98,47 @@
     overflow-wrap: anywhere;
 }
 
+/* ATTACHMENTS */
+
+.ticket-attachments {
+    margin-top: 24px;
+}
+
+.ticket-attachment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 14px;
+}
+
+.ticket-attachment-item {
+    border: 1px solid #e1e9f4;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.ticket-attachment-image {
+    display: block;
+    width: 100%;
+    height: 135px;
+    object-fit: cover;
+    background: #f4f7fb;
+}
+
+.ticket-attachment-link {
+    display: block;
+    padding: 9px;
+    color: #1769e0;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.ticket-attachment-link:hover {
+    background: #f1f6ff;
+}
+
 .response-card {
     background: #f1f6ff;
     border: 1px solid #dceaff;
@@ -177,12 +218,14 @@
 </style>
 
 <!-- INTRODUCTION -->
+
 <p class="ticket-detail-intro">
     View your submitted support request and check the response
     from the AKLYTE support team.
 </p>
 
 <!-- TICKET INFORMATION -->
+
 <div class="ticket-detail-card">
 
     <div class="ticket-detail-header">
@@ -226,9 +269,62 @@
         {{ ticket.message|linebreaksbr }}
     </div>
 
+    <!-- CUSTOMER SCREENSHOTS -->
+
+    {% with attachments=ticket.attachments.all %}
+
+        {% if attachments %}
+
+            <div class="ticket-attachments">
+
+                <hr class="ticket-divider">
+
+                <div class="ticket-message-label">
+                    Attached Screenshots ({{ attachments|length }})
+                </div>
+
+                <div class="ticket-attachment-grid">
+
+                    {% for attachment in attachments %}
+
+                        <div class="ticket-attachment-item">
+
+                            <a href="{{ attachment.image.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                <img
+                                    src="{{ attachment.image.url }}"
+                                    class="ticket-attachment-image"
+                                    alt="Support ticket screenshot"
+                                    loading="lazy"
+                                >
+
+                            </a>
+
+                            <a href="{{ attachment.image.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="ticket-attachment-link">
+                                View Full Image
+                            </a>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    {% endwith %}
+
 </div>
 
 <!-- SUPPORT RESPONSE -->
+
 <div class="response-card">
 
     <div class="response-heading">
@@ -261,6 +357,7 @@
 </div>
 
 <!-- NAVIGATION -->
+
 <div class="ticket-actions">
 
     <a href="{% url 'support_ticket_list' %}"

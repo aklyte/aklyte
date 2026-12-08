@@ -2,6 +2,8 @@ from django.db import models
 from django.utils.text import slugify
 from django.urls import reverse
 from django.utils import timezone
+from django.core.validators import FileExtensionValidator
+from django.core.exceptions import ValidationError
 
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -400,3 +402,32 @@ class SupportTicket(models.Model):
 
     def __str__(self):
         return f"#{self.pk} {self.subject}"
+
+def validate_support_image_size(image):
+    max_size = 5 * 1024 * 1024  # 5 MB
+    if image.size > max_size:
+        raise ValidationError("Image size cannot exceed 5 MB.")
+
+
+class SupportTicketAttachment(models.Model):
+    ticket = models.ForeignKey(
+        SupportTicket,
+        on_delete=models.CASCADE,
+        related_name="attachments"
+    )
+    image = models.ImageField(
+        upload_to="support/tickets/%Y/%m/",
+        validators=[
+            FileExtensionValidator(
+                allowed_extensions=["jpg", "jpeg", "png", "webp"]
+            ),
+            validate_support_image_size,
+        ]
+    )
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["uploaded_at"]
+
+    def __str__(self):
+        return f"Attachment for Ticket #{self.ticket_id}"

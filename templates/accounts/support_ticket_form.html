@@ -79,6 +79,111 @@ textarea.support-input {
     margin-bottom: 19px;
 }
 
+/* IMAGE UPLOAD */
+
+.support-upload-box {
+    border: 2px dashed #cbd9eb;
+    background: #f8faff;
+    border-radius: 10px;
+    padding: 22px;
+    text-align: center;
+    margin-bottom: 12px;
+    transition: .2s;
+}
+
+.support-upload-box:hover {
+    border-color: #1769e0;
+    background: #f1f6ff;
+}
+
+.support-upload-icon {
+    font-size: 27px;
+    color: #1769e0;
+    margin-bottom: 8px;
+}
+
+.support-upload-title {
+    color: #263e60;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.support-upload-description {
+    color: #8292a9;
+    font-size: 11px;
+}
+
+.support-file-input {
+    display: none;
+}
+
+.support-upload-button {
+    display: inline-block;
+    background: #eaf2ff;
+    color: #1769e0;
+    padding: 9px 15px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+.support-upload-button:hover {
+    background: #dceaff;
+}
+
+.support-image-preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.support-preview-item {
+    position: relative;
+    border: 1px solid #e1e9f4;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.support-preview-item img {
+    display: block;
+    width: 100%;
+    height: 105px;
+    object-fit: cover;
+}
+
+.support-preview-name {
+    padding: 7px;
+    color: #71829a;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.support-remove-image {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 25px;
+    height: 25px;
+    border: none;
+    border-radius: 50%;
+    background: #dc3545;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.support-image-error {
+    display: none;
+    color: #dc3545;
+    font-size: 12px;
+    margin: 10px 0;
+}
+
 .support-form-actions {
     display: flex;
     align-items: center;
@@ -158,13 +263,11 @@ textarea.support-input {
 }
 </style>
 
-<!-- INTRODUCTION -->
 <p class="support-form-intro">
     Have a question or facing an issue with AKLYTE?
     Submit a support request and our team can assist you.
 </p>
 
-<!-- SUPPORT FORM -->
 <div class="support-form-card">
 
     <h2 class="support-form-title">
@@ -175,11 +278,14 @@ textarea.support-input {
         Provide the details below so we can understand your issue.
     </p>
 
-    <form method="post">
+    <form method="post"
+          enctype="multipart/form-data"
+          id="support-ticket-form">
 
         {% csrf_token %}
 
         <!-- SUBJECT -->
+
         <label class="support-label" for="support-subject">
             Subject
         </label>
@@ -199,6 +305,7 @@ textarea.support-input {
         </span>
 
         <!-- RELATED ORDER -->
+
         <label class="support-label" for="support-order">
             Related Order
             <span style="font-weight:400;color:#8292a9">
@@ -222,6 +329,7 @@ textarea.support-input {
         </select>
 
         <!-- MESSAGE -->
+
         <label class="support-label" for="support-message">
             Message
         </label>
@@ -240,7 +348,51 @@ textarea.support-input {
             Maximum 5000 characters. Include relevant details about your issue.
         </span>
 
+        <!-- SCREENSHOT UPLOAD -->
+
+        <label class="support-label">
+            Attach Error Screenshots
+            <span style="font-weight:400;color:#8292a9">
+                (Optional)
+            </span>
+        </label>
+
+        <div class="support-upload-box">
+
+            <div class="support-upload-icon">▧</div>
+
+            <div class="support-upload-title">
+                Upload screenshots of your issue
+            </div>
+
+            <div class="support-upload-description">
+                JPG, JPEG, PNG or WEBP · Maximum 5 images · 5 MB each
+            </div>
+
+            <label for="support-attachments"
+                   class="support-upload-button">
+                Choose Images
+            </label>
+
+            <input
+                type="file"
+                id="support-attachments"
+                class="support-file-input"
+                name="attachments"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                multiple
+            >
+
+        </div>
+
+        <div id="support-image-error"
+             class="support-image-error"></div>
+
+        <div id="support-image-preview"
+             class="support-image-preview"></div>
+
         <!-- ACTIONS -->
+
         <div class="support-form-actions">
 
             <button type="submit" class="support-submit">
@@ -259,6 +411,7 @@ textarea.support-input {
 </div>
 
 <!-- INFORMATION -->
+
 <div class="support-info">
     <strong>What happens next?</strong>
 
@@ -268,5 +421,125 @@ textarea.support-input {
         of your AKLYTE account.
     </p>
 </div>
+
+<script>
+(function () {
+    const input = document.getElementById("support-attachments");
+    const preview = document.getElementById("support-image-preview");
+    const errorBox = document.getElementById("support-image-error");
+    const form = document.getElementById("support-ticket-form");
+
+    const maxFiles = 5;
+    const maxSize = 5 * 1024 * 1024;
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    let selectedFiles = [];
+
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.style.display = "block";
+    }
+
+    function clearError() {
+        errorBox.textContent = "";
+        errorBox.style.display = "none";
+    }
+
+    function updateInputFiles() {
+        const dataTransfer = new DataTransfer();
+
+        selectedFiles.forEach(file => {
+            dataTransfer.items.add(file);
+        });
+
+        input.files = dataTransfer.files;
+    }
+
+    function renderPreview() {
+        preview.innerHTML = "";
+
+        selectedFiles.forEach((file, index) => {
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                const item = document.createElement("div");
+                item.className = "support-preview-item";
+
+                const img = document.createElement("img");
+                img.src = event.target.result;
+                img.alt = "Selected screenshot";
+
+                const filename = document.createElement("div");
+                filename.className = "support-preview-name";
+                filename.textContent = file.name;
+
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "support-remove-image";
+                remove.textContent = "×";
+                remove.setAttribute("aria-label", "Remove image");
+
+                remove.addEventListener("click", function () {
+                    selectedFiles.splice(index, 1);
+                    updateInputFiles();
+                    renderPreview();
+                    clearError();
+                });
+
+                item.appendChild(img);
+                item.appendChild(remove);
+                item.appendChild(filename);
+
+                preview.appendChild(item);
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+
+    input.addEventListener("change", function () {
+        clearError();
+
+        const incomingFiles = Array.from(input.files);
+        const combinedFiles = [...selectedFiles, ...incomingFiles];
+
+        if (combinedFiles.length > maxFiles) {
+            showError("You can upload a maximum of 5 images.");
+            updateInputFiles();
+            return;
+        }
+
+        for (const file of incomingFiles) {
+            if (!allowedTypes.includes(file.type)) {
+                showError("Only JPG, JPEG, PNG and WEBP images are allowed.");
+                updateInputFiles();
+                return;
+            }
+
+            if (file.size > maxSize) {
+                showError(file.name + " exceeds the 5 MB size limit.");
+                updateInputFiles();
+                return;
+            }
+        }
+
+        selectedFiles = combinedFiles;
+        updateInputFiles();
+        renderPreview();
+    });
+
+    form.addEventListener("submit", function (event) {
+        if (selectedFiles.length > maxFiles) {
+            event.preventDefault();
+            showError("You can upload a maximum of 5 images.");
+        }
+    });
+})();
+</script>
 
 {% endblock %}

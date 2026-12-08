@@ -30,7 +30,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from .forms import CategoryForm, ProductForm, CustomerRegistrationForm, CustomerProfileForm, ScreenshotForm, validate_pdf_upload, validate_image_upload
-from .models import Category, Product, ProductScreenshot, ProductDocument, CustomerProfile, Cart, CartItem, Order, OrderItem, Payment, GitHubAccess, AdminProfile, AuditLog, Coupon, CouponRedemption, ProductReview, SupportTicket
+from .models import Category, Product, ProductScreenshot, ProductDocument, CustomerProfile, Cart, CartItem, Order, OrderItem, Payment, GitHubAccess, AdminProfile, AuditLog, Coupon, CouponRedemption, ProductReview, SupportTicket, SupportTicketAttachment
 
 def staff_required(view_func):
     return user_passes_test(lambda u: u.is_authenticated and u.is_active and u.is_staff,
@@ -889,23 +889,59 @@ def support_ticket_list(request):
     return render(request, "accounts/support_tickets.html", {"tickets": tickets})
 
 
+
 @user_passes_test(lambda u: u.is_authenticated and u.is_active, login_url="customer_login")
 def support_ticket_create(request):
     orders = Order.objects.filter(user=request.user)
+
     if request.method == "POST":
         subject = request.POST.get("subject", "").strip()
         message = request.POST.get("message", "").strip()
         order_id = request.POST.get("order_id", "").strip()
+        images = request.FILES.getlist("attachments")
+
         order = orders.filter(pk=order_id).first() if order_id else None
+
         if not subject or not message or len(subject) > 160 or len(message) > 5000:
             messages.error(request, "Enter a subject and message within the allowed limits.")
+
+        elif len(images) > 5:
+            messages.error(request, "You can upload a maximum of 5 images.")
+
         else:
-            ticket = SupportTicket.objects.create(user=request.user, order=order, subject=subject, message=message)
-            messages.success(request, f"Support ticket #{ticket.pk} was submitted.")
-            return redirect("support_ticket_list")
-    return render(request, "accounts/support_ticket_form.html", {"orders": orders})
+            try:
+                for image in images:
+                    validate_image_upload(image)
 
+                with transaction.atomic():
+                    ticket = SupportTicket.objects.create(
+                        user=request.user,
+                        order=order,
+                        subject=subject,
+                        message=message,
+                    )
 
+                    for image in images:
+                        SupportTicketAttachment.objects.create(
+                            ticket=ticket,
+                            image=image,
+                        )
+
+                messages.success(
+                    request,
+                    f"Support ticket #{ticket.pk} was submitted successfully."
+                )
+                return redirect("support_ticket_list")
+
+            except ValidationError as e:
+                messages.error(request, " ".join(e.messages))
+
+    return render(
+        request,
+        "accounts/support_ticket_form.html",
+        {"orders": orders}
+    )
+    
 @user_passes_test(lambda u: u.is_authenticated and u.is_active, login_url="customer_login")
 def support_ticket_detail(request, ticket_id):
     ticket = get_object_or_404(SupportTicket, pk=ticket_id, user=request.user)
