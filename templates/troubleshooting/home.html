@@ -4,83 +4,558 @@
 {% block title %}Troubleshooting Centre | AKLYTE{% endblock %}
 
 {% block content %}
-<section class="py-5">
-    <div class="container">
 
-        <!-- Page Header -->
-        <div class="text-center mb-5">
-            <h1 class="fw-bold">Troubleshooting Centre</h1>
-            <p class="text-muted mt-3">
-                Find solutions to common issues with purchases, payments,
-                GitHub access, project downloads and more.
+<style>
+    :root {
+        --trouble-navy: #08172f;
+        --trouble-blue: #2563eb;
+        --trouble-light: #f4f7fc;
+        --trouble-text: #26364b;
+        --trouble-muted: #718096;
+        --trouble-border: #e5eaf2;
+    }
+
+    .trouble-page {
+        background: var(--trouble-light);
+        padding-bottom: 70px;
+    }
+
+    /* HERO */
+
+    .trouble-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 75px 20px 85px;
+        text-align: center;
+        color: #fff;
+        background: linear-gradient(125deg, #08172f 0%, #123d75 65%, #1769e0 100%);
+    }
+
+    .trouble-hero::before,
+    .trouble-hero::after {
+        content: "";
+        position: absolute;
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .trouble-hero::before {
+        width: 380px;
+        height: 380px;
+        top: -190px;
+        right: -70px;
+    }
+
+    .trouble-hero::after {
+        width: 280px;
+        height: 280px;
+        bottom: -180px;
+        left: -70px;
+    }
+
+    .trouble-hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 850px;
+        margin: auto;
+    }
+
+    .trouble-label {
+        display: inline-block;
+        padding: 8px 15px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(255,255,255,.22);
+        border-radius: 30px;
+        background: rgba(255,255,255,.09);
+        color: #dbeafe;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .trouble-hero h1 {
+        margin-bottom: 16px;
+        font-size: clamp(32px, 5vw, 49px);
+        font-weight: 850;
+        letter-spacing: -1.5px;
+    }
+
+    .trouble-hero p {
+        max-width: 650px;
+        margin: 0 auto;
+        color: #d4e2f5;
+        font-size: 17px;
+        line-height: 1.7;
+    }
+
+    /* SEARCH */
+
+    .trouble-search-wrap {
+        position: relative;
+        z-index: 2;
+        max-width: 1000px;
+        margin: -35px auto 55px;
+        padding: 0 20px;
+    }
+
+    .trouble-search {
+        padding: 17px;
+        border: 1px solid var(--trouble-border);
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 12px 35px rgba(15, 35, 65, .09);
+    }
+
+    .trouble-search .form-control,
+    .trouble-search .form-select {
+        min-height: 52px;
+        border-color: #e2e8f0;
+        border-radius: 9px;
+        font-size: 15px;
+    }
+
+    .trouble-search .form-control:focus,
+    .trouble-search .form-select:focus {
+        border-color: var(--trouble-blue);
+        box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+    }
+
+    .trouble-search .btn {
+        min-height: 52px;
+        border-radius: 9px;
+        background: var(--trouble-blue);
+        font-weight: 700;
+    }
+
+    /* MAIN CONTAINER */
+
+    .trouble-container {
+        max-width: 1250px;
+        margin: auto;
+        padding: 0 22px;
+    }
+
+    .trouble-section {
+        margin-bottom: 58px;
+    }
+
+    .trouble-section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 24px;
+    }
+
+    .trouble-section-heading h2 {
+        margin: 0;
+        color: var(--trouble-navy);
+        font-size: 27px;
+        font-weight: 800;
+    }
+
+    .trouble-section-heading p {
+        margin: 7px 0 0;
+        color: var(--trouble-muted);
+        font-size: 14px;
+    }
+
+    /* CATEGORY CARDS */
+
+    .trouble-category-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        height: 100%;
+        min-height: 112px;
+        padding: 20px;
+        border: 1px solid var(--trouble-border);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--trouble-text);
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .trouble-category-card:hover {
+        transform: translateY(-4px);
+        border-color: #b9d2ff;
+        box-shadow: 0 10px 25px rgba(37,99,235,.09);
+        color: var(--trouble-blue);
+    }
+
+    .category-icon {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 43px;
+        height: 43px;
+        border-radius: 10px;
+        background: #edf4ff;
+        color: var(--trouble-blue);
+        font-size: 19px;
+    }
+
+    .category-info h3 {
+        margin: 2px 0 6px;
+        color: var(--trouble-navy);
+        font-size: 15px;
+        font-weight: 750;
+        line-height: 1.4;
+    }
+
+    .category-info p {
+        margin: 0;
+        color: var(--trouble-muted);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    /* ARTICLE CARDS */
+
+    .trouble-article-card {
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid var(--trouble-border);
+        border-radius: 13px;
+        background: #fff;
+        transition: .2s ease;
+    }
+
+    .trouble-article-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(15,35,65,.09);
+    }
+
+    .trouble-article-body {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 23px;
+    }
+
+    .article-category {
+        display: inline-block;
+        align-self: flex-start;
+        max-width: 100%;
+        margin-bottom: 15px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        background: #edf4ff;
+        color: #1d5fc4;
+        font-size: 11px;
+        font-weight: 750;
+    }
+
+    .trouble-article-body h3 {
+        margin-bottom: 10px;
+        color: var(--trouble-navy);
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.4;
+    }
+
+    .article-error {
+        margin-bottom: 10px;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .article-description {
+        margin-bottom: 18px;
+        color: var(--trouble-muted);
+        font-size: 14px;
+        line-height: 1.65;
+    }
+
+    .article-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px solid #edf0f5;
+    }
+
+    .responsibility-badge {
+        display: inline-block;
+        padding: 6px 9px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 750;
+    }
+
+    .responsibility-customer {
+        background: #e0f2fe;
+        color: #075985;
+    }
+
+    .responsibility-aklyte {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .responsibility-external {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .article-view-link {
+        color: var(--trouble-blue);
+        font-size: 13px;
+        font-weight: 750;
+        text-decoration: none;
+    }
+
+    .article-view-link:hover {
+        text-decoration: underline;
+    }
+
+    /* EMPTY STATE */
+
+    .trouble-empty {
+        padding: 55px 20px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 13px;
+        background: #fff;
+        text-align: center;
+    }
+
+    .trouble-empty h3 {
+        color: var(--trouble-navy);
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .trouble-empty p {
+        color: var(--trouble-muted);
+        font-size: 14px;
+    }
+
+    /* SUPPORT CTA */
+
+    .trouble-support {
+        overflow: hidden;
+        padding: 40px 25px;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #08172f, #123d75);
+        color: white;
+        text-align: center;
+    }
+
+    .trouble-support h2 {
+        margin-bottom: 10px;
+        font-size: 26px;
+        font-weight: 800;
+    }
+
+    .trouble-support p {
+        margin-bottom: 22px;
+        color: #d4e2f5;
+        font-size: 15px;
+    }
+
+    .trouble-support .btn {
+        padding: 12px 23px;
+        border-radius: 8px;
+        background: #fff;
+        color: #123d75;
+        font-weight: 750;
+    }
+
+    .trouble-support .btn:hover {
+        background: #eaf2ff;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 767px) {
+        .trouble-hero {
+            padding: 55px 18px 65px;
+        }
+
+        .trouble-hero h1 {
+            font-size: 34px;
+            letter-spacing: -1px;
+        }
+
+        .trouble-hero p {
+            font-size: 14px;
+        }
+
+        .trouble-search-wrap {
+            margin-top: -25px;
+            margin-bottom: 40px;
+            padding: 0 14px;
+        }
+
+        .trouble-search {
+            padding: 13px;
+        }
+
+        .trouble-search .form-control,
+        .trouble-search .form-select,
+        .trouble-search .btn {
+            min-height: 47px;
+            font-size: 14px;
+        }
+
+        .trouble-container {
+            padding: 0 15px;
+        }
+
+        .trouble-section {
+            margin-bottom: 42px;
+        }
+
+        .trouble-section-heading h2 {
+            font-size: 22px;
+        }
+
+        .trouble-category-card {
+            min-height: 105px;
+            padding: 14px;
+            gap: 10px;
+        }
+
+        .category-icon {
+            width: 36px;
+            height: 36px;
+            font-size: 16px;
+        }
+
+        .category-info h3 {
+            font-size: 13px;
+        }
+
+        .category-info p {
+            font-size: 11px;
+        }
+
+        .trouble-article-body {
+            padding: 19px;
+        }
+
+        .trouble-article-body h3 {
+            font-size: 17px;
+        }
+
+        .trouble-support {
+            padding: 32px 18px;
+        }
+
+        .trouble-support h2 {
+            font-size: 22px;
+        }
+    }
+
+    @media (max-width: 400px) {
+        .trouble-category-card {
+            display: block;
+        }
+
+        .category-icon {
+            margin-bottom: 10px;
+        }
+
+        .trouble-section-heading {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="trouble-page">
+
+    <!-- HERO -->
+    <section class="trouble-hero">
+        <div class="trouble-hero-content">
+            <span class="trouble-label">AKLYTE CUSTOMER SUPPORT</span>
+
+            <h1>How Can We Help You?</h1>
+
+            <p>
+                Find answers and step-by-step solutions for common issues
+                with purchases, payments, GitHub access and project delivery.
             </p>
         </div>
+    </section>
 
-        <!-- Search and Filter -->
-        <div class="card border-0 shadow-sm p-4 mb-5">
+    <div class="trouble-search-wrap">
+        <div class="trouble-search">
             <form method="GET">
-                <div class="row g-3">
-                    <div class="col-md-7">
+                <div class="row g-2">
+                    <div class="col-lg-7">
                         <input
                             type="search"
                             name="q"
-                            class="form-control form-control-lg"
+                            class="form-control"
                             placeholder="Search error name, code or issue..."
                             value="{{ search }}"
                         >
                     </div>
 
-                    <div class="col-md-3">
-                        <select name="category" class="form-select form-select-lg">
+                    <div class="col-lg-3">
+                        <select name="category" class="form-select">
                             <option value="">All Categories</option>
                             {% for category in categories %}
-                                <option
-                                    value="{{ category.slug }}"
-                                    {% if selected_category == category.slug %}selected{% endif %}
-                                >
+                                <option value="{{ category.slug }}"
+                                    {% if selected_category == category.slug %}selected{% endif %}>
                                     {{ category.name }}
                                 </option>
                             {% endfor %}
                         </select>
                     </div>
 
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <div class="col-lg-2">
+                        <button type="submit" class="btn btn-primary w-100">
                             Search
                         </button>
                     </div>
                 </div>
             </form>
         </div>
+    </div>
 
-        <!-- Categories -->
-        <div class="mb-5">
-            <h3 class="fw-bold mb-4">Browse by Category</h3>
+    <div class="trouble-container">
+
+        <!-- CATEGORIES -->
+        <section class="trouble-section">
+            <div class="trouble-section-heading">
+                <div>
+                    <h2>Browse by Category</h2>
+                    <p>Select a category to find relevant solutions.</p>
+                </div>
+            </div>
 
             <div class="row g-3">
                 {% for category in categories %}
-                    <div class="col-6 col-md-4 col-lg-3">
-                        <a
-                            href="?category={{ category.slug }}"
-                            class="text-decoration-none text-dark"
-                        >
-                            <div class="card h-100 border-0 shadow-sm category-card">
-                                <div class="card-body p-3">
-                                    {% if category.icon_class %}
-                                        <i class="{{ category.icon_class }} fs-3 text-primary mb-3"></i>
-                                    {% endif %}
+                    <div class="col-6 col-lg-4 col-xl-3">
+                        <a href="?category={{ category.slug }}"
+                           class="trouble-category-card">
 
-                                    <h6 class="fw-semibold mb-2">
-                                        {{ category.name }}
-                                    </h6>
-
-                                    {% if category.description %}
-                                        <p class="text-muted small mb-0">
-                                            {{ category.description }}
-                                        </p>
-                                    {% endif %}
-                                </div>
+                            <div class="category-icon">
+                                {% if category.icon_class %}
+                                    <i class="{{ category.icon_class }}"></i>
+                                {% else %}
+                                    <i class="bi bi-tools"></i>
+                                {% endif %}
                             </div>
+
+                            <div class="category-info">
+                                <h3>{{ category.name }}</h3>
+                                {% if category.description %}
+                                    <p>{{ category.description|truncatewords:10 }}</p>
+                                {% else %}
+                                    <p>View related troubleshooting guides</p>
+                                {% endif %}
+                            </div>
+
                         </a>
                     </div>
                 {% empty %}
@@ -89,78 +564,92 @@
                     </div>
                 {% endfor %}
             </div>
-        </div>
+        </section>
 
-        <!-- Articles -->
-        <div>
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h3 class="fw-bold mb-0">Troubleshooting Articles</h3>
+        <!-- ARTICLES -->
+        <section class="trouble-section">
 
-                {% if selected_category %}
+            <div class="trouble-section-heading">
+                <div>
+                    <h2>
+                        {% if search or selected_category %}
+                            Search Results
+                        {% else %}
+                            Troubleshooting Articles
+                        {% endif %}
+                    </h2>
+                    <p>Step-by-step guides to help resolve common issues.</p>
+                </div>
+
+                {% if search or selected_category %}
                     <a href="{% url 'troubleshooting_home' %}"
                        class="btn btn-outline-secondary btn-sm">
-                        Clear Filter
+                        Clear Filters
                     </a>
                 {% endif %}
             </div>
 
             <div class="row g-4">
-                {% for article in articles %}
-                    <div class="col-md-6 col-lg-4">
-                        <div class="card h-100 border-0 shadow-sm article-card">
-                            <div class="card-body p-4">
 
-                                <span class="badge bg-light text-primary mb-3">
+                {% for article in articles %}
+                    <div class="col-md-6 col-xl-4">
+                        <article class="trouble-article-card">
+                            <div class="trouble-article-body">
+
+                                <span class="article-category">
                                     {{ article.category.name }}
                                 </span>
 
-                                <h5 class="fw-bold">
-                                    {{ article.title }}
-                                </h5>
+                                <h3>{{ article.title }}</h3>
 
                                 {% if article.error_code %}
-                                    <p class="small text-muted mb-2">
+                                    <div class="article-error">
                                         Error: {{ article.error_code }}
-                                    </p>
+                                    </div>
                                 {% endif %}
 
-                                <p class="text-muted">
-                                    {{ article.short_description|truncatewords:22 }}
+                                <p class="article-description">
+                                    {{ article.short_description|truncatewords:24 }}
                                 </p>
 
-                                <div class="mb-3">
-                                    {% if article.responsibility == "customer" %}
-                                        <span class="badge bg-info-subtle text-info-emphasis">
-                                            Customer-side
-                                        </span>
-                                    {% elif article.responsibility == "aklyte" %}
-                                        <span class="badge bg-warning-subtle text-warning-emphasis">
-                                            AKLYTE-side
-                                        </span>
-                                    {% elif article.responsibility == "external" %}
-                                        <span class="badge bg-secondary-subtle text-secondary-emphasis">
-                                            External service
-                                        </span>
-                                    {% endif %}
+                                <div class="article-bottom">
+
+                                    <div>
+                                        {% if article.responsibility == "customer" %}
+                                            <span class="responsibility-badge responsibility-customer">
+                                                Customer-side
+                                            </span>
+                                        {% elif article.responsibility == "aklyte" %}
+                                            <span class="responsibility-badge responsibility-aklyte">
+                                                AKLYTE-side
+                                            </span>
+                                        {% elif article.responsibility == "external" %}
+                                            <span class="responsibility-badge responsibility-external">
+                                                External service
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <a href="{% url 'troubleshooting_article_detail' article.slug %}"
+                                       class="article-view-link">
+                                        View Solution →
+                                    </a>
+
                                 </div>
 
-                                <a
-                                    href="{% url 'troubleshooting_article_detail' article.slug %}"
-                                    class="btn btn-outline-primary"
-                                >
-                                    View Solution
-                                </a>
-
                             </div>
-                        </div>
+                        </article>
                     </div>
+
                 {% empty %}
                     <div class="col-12">
-                        <div class="text-center py-5">
-                            <h5>No troubleshooting articles found</h5>
-                            <p class="text-muted">
-                                Try another search term or select a different category.
+                        <div class="trouble-empty">
+                            <h3>No Articles Found</h3>
+                            <p>
+                                We couldn't find a matching troubleshooting guide.
+                                Try another search or browse a different category.
                             </p>
+
                             <a href="{% url 'troubleshooting_home' %}"
                                class="btn btn-outline-primary">
                                 View All Articles
@@ -168,36 +657,25 @@
                         </div>
                     </div>
                 {% endfor %}
-            </div>
-        </div>
 
-        <!-- Support CTA -->
-        <div class="card border-0 shadow-sm mt-5">
-            <div class="card-body text-center p-4">
-                <h4 class="fw-bold">Still need help?</h4>
-                <p class="text-muted">
-                    If you cannot find a solution, contact our support team.
-                </p>
-                <a href="{% url 'support_ticket_create' %}"
-                   class="btn btn-primary">
-                    Create Support Ticket
-                </a>
             </div>
-        </div>
+        </section>
+
+        <!-- SUPPORT CTA -->
+        <section class="trouble-support">
+            <h2>Still Need Assistance?</h2>
+
+            <p>
+                If the available guides don't solve your issue,
+                our support team is ready to help.
+            </p>
+
+            <a href="{% url 'support_ticket_create' %}" class="btn">
+                Create a Support Ticket
+            </a>
+        </section>
 
     </div>
-</section>
+</div>
 
-<style>
-    .category-card,
-    .article-card {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .category-card:hover,
-    .article-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.09) !important;
-    }
-</style>
 {% endblock %}
