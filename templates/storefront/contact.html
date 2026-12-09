@@ -9,14 +9,14 @@
     :root {
         --contact-navy: #08172f;
         --contact-blue: #2563eb;
-        --contact-muted: #64748b;
+        --contact-light: #f4f7fc;
+        --contact-muted: #718096;
         --contact-border: #e5eaf2;
-        --contact-bg: #f4f7fc;
     }
 
     .contact-page {
-        background: var(--contact-bg);
-        padding-bottom: 75px;
+        background: var(--contact-light);
+        padding-bottom: 70px;
     }
 
     /* HERO */
@@ -27,23 +27,28 @@
         padding: 75px 20px 85px;
         text-align: center;
         color: #fff;
-        background: linear-gradient(125deg, #08172f, #123d75 65%, #1769e0);
+        background: linear-gradient(
+            125deg,
+            #08172f 0%,
+            #123d75 65%,
+            #1769e0 100%
+        );
     }
 
     .contact-hero::before,
     .contact-hero::after {
         content: "";
         position: absolute;
-        border: 1px solid rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.10);
         border-radius: 50%;
         pointer-events: none;
     }
 
     .contact-hero::before {
-        width: 360px;
-        height: 360px;
-        top: -180px;
-        right: -60px;
+        width: 380px;
+        height: 380px;
+        top: -190px;
+        right: -70px;
     }
 
     .contact-hero::after {
@@ -56,71 +61,79 @@
     .contact-hero-content {
         position: relative;
         z-index: 1;
-        max-width: 750px;
+        max-width: 800px;
         margin: auto;
     }
 
     .contact-label {
         display: inline-block;
-        margin-bottom: 20px;
         padding: 8px 15px;
+        margin-bottom: 20px;
         border: 1px solid rgba(255,255,255,.22);
         border-radius: 30px;
         background: rgba(255,255,255,.09);
         color: #dbeafe;
         font-size: 12px;
-        font-weight: 750;
+        font-weight: 700;
         letter-spacing: 1.5px;
+        text-transform: uppercase;
     }
 
     .contact-hero h1 {
-        margin-bottom: 15px;
+        margin-bottom: 16px;
         font-size: clamp(34px, 5vw, 49px);
         font-weight: 850;
-        letter-spacing: -1px;
+        letter-spacing: -1.5px;
     }
 
     .contact-hero p {
-        margin: 0;
+        max-width: 650px;
+        margin: auto;
         color: #d4e2f5;
         font-size: 16px;
         line-height: 1.7;
     }
 
-    /* MAIN */
+    /* MAIN CONTAINER */
 
     .contact-container {
-        max-width: 1150px;
+        max-width: 1120px;
         margin: auto;
         padding: 0 22px;
     }
 
-    .contact-intro {
-        margin: 55px 0 35px;
+    .contact-section {
+        margin-top: -35px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .contact-section-heading {
+        margin-bottom: 25px;
         text-align: center;
     }
 
-    .contact-intro h2 {
-        margin-bottom: 10px;
+    .contact-section-heading h2 {
         color: var(--contact-navy);
-        font-size: 29px;
-        font-weight: 850;
+        font-size: 27px;
+        font-weight: 800;
+        margin-bottom: 8px;
     }
 
-    .contact-intro p {
+    .contact-section-heading p {
         color: var(--contact-muted);
-        font-size: 15px;
+        font-size: 14px;
+        margin: 0;
     }
 
-    /* CARDS */
+    /* CONTACT CARDS */
 
     .contact-card {
-        position: relative;
         display: flex;
         flex-direction: column;
         height: 100%;
-        min-height: 225px;
-        padding: 27px;
+        min-height: 300px;
+        padding: 26px;
         border: 1px solid var(--contact-border);
         border-radius: 15px;
         background: #fff;
@@ -129,21 +142,30 @@
 
     .contact-card:hover {
         transform: translateY(-5px);
-        border-color: #c4d8ff;
-        box-shadow: 0 13px 30px rgba(15,35,65,.08);
+        border-color: #b9d2ff;
+        box-shadow: 0 12px 30px rgba(37,99,235,.09);
     }
+
+    /* ICONS */
 
     .contact-icon {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 48px;
-        height: 48px;
-        margin-bottom: 19px;
-        border-radius: 12px;
+        width: 52px;
+        height: 52px;
+        margin-bottom: 21px;
+        border-radius: 13px;
         background: #edf4ff;
         color: var(--contact-blue);
-        font-size: 21px;
+        font-size: 25px;
+        transition: .25s ease;
+    }
+
+    .contact-card:hover .contact-icon {
+        background: var(--contact-blue);
+        color: #fff;
+        transform: scale(1.06);
     }
 
     .contact-card h3 {
@@ -154,94 +176,138 @@
     }
 
     .contact-card p {
-        margin-bottom: 19px;
+        margin-bottom: 20px;
         color: var(--contact-muted);
         font-size: 14px;
         line-height: 1.7;
     }
 
+    .contact-card-content {
+        flex-grow: 1;
+    }
+
+    /* LINKS */
+
     .contact-link {
-        display: inline-block;
-        align-self: flex-start;
-        margin-top: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
         color: var(--contact-blue);
         font-size: 14px;
         font-weight: 750;
         text-decoration: none;
-        overflow-wrap: anywhere;
+        transition: .2s ease;
     }
 
     .contact-link:hover {
-        text-decoration: underline;
+        gap: 11px;
+        color: #1749b5;
+    }
+
+    .contact-link i {
+        font-size: 15px;
     }
 
     /* BUTTONS */
 
-    .contact-buttons {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: auto;
-    }
-
-    .contact-buttons .btn {
-        padding: 10px 15px;
+    .contact-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: fit-content;
+        max-width: 100%;
+        padding: 10px 14px;
+        margin-bottom: 9px;
+        border: 1px solid var(--contact-blue);
         border-radius: 8px;
+        background: var(--contact-blue);
+        color: #fff;
         font-size: 13px;
         font-weight: 700;
+        text-decoration: none;
+        transition: .2s ease;
     }
 
-    .contact-buttons .btn-primary {
-        background: var(--contact-blue);
-        border-color: var(--contact-blue);
-    }
-
-    .contact-buttons .btn-outline-primary {
-        color: var(--contact-blue);
-        border-color: var(--contact-blue);
-    }
-
-    .contact-buttons .btn-outline-primary:hover {
-        background: var(--contact-blue);
+    .contact-btn:hover {
+        background: #1749b5;
+        border-color: #1749b5;
         color: #fff;
     }
 
-    /* BOTTOM SUPPORT */
+    .contact-btn-outline {
+        background: #fff;
+        color: var(--contact-blue);
+    }
 
-    .contact-bottom {
+    .contact-btn-outline:hover {
+        background: #edf4ff;
+        color: #1749b5;
+        border-color: var(--contact-blue);
+    }
+
+    /* SUPPORT BANNER */
+
+    .contact-support-banner {
+        position: relative;
+        overflow: hidden;
         margin-top: 55px;
-        padding: 38px 25px;
+        padding: 43px 25px;
         border-radius: 16px;
         background: linear-gradient(120deg, #08172f, #123d75);
         color: #fff;
         text-align: center;
     }
 
-    .contact-bottom h2 {
+    .contact-support-banner::before {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        top: -120px;
+        right: -60px;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 50%;
+    }
+
+    .contact-support-banner-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .contact-support-banner .banner-icon {
+        font-size: 36px;
+        color: #bfdbfe;
+        margin-bottom: 14px;
+    }
+
+    .contact-support-banner h2 {
         margin-bottom: 10px;
-        font-size: 25px;
+        font-size: 26px;
         font-weight: 800;
     }
 
-    .contact-bottom p {
-        margin-bottom: 20px;
+    .contact-support-banner p {
+        max-width: 600px;
+        margin: 0 auto 22px;
         color: #d4e2f5;
         font-size: 14px;
+        line-height: 1.7;
     }
 
-    .contact-bottom .btn {
-        padding: 11px 22px;
+    .contact-support-banner .btn {
+        padding: 12px 22px;
         border-radius: 8px;
         background: #fff;
         color: #123d75;
         font-weight: 750;
     }
 
-    .contact-bottom .btn:hover {
+    .contact-support-banner .btn:hover {
         background: #eaf2ff;
     }
 
-    /* MOBILE */
+    /* RESPONSIVE */
 
     @media (max-width: 767px) {
         .contact-hero {
@@ -249,7 +315,8 @@
         }
 
         .contact-hero h1 {
-            font-size: 35px;
+            font-size: 34px;
+            letter-spacing: -1px;
         }
 
         .contact-hero p {
@@ -260,37 +327,31 @@
             padding: 0 15px;
         }
 
-        .contact-intro {
-            margin: 40px 0 28px;
-        }
-
-        .contact-intro h2 {
-            font-size: 24px;
+        .contact-section-heading h2 {
+            font-size: 23px;
         }
 
         .contact-card {
-            min-height: 210px;
-            padding: 22px;
+            min-height: 260px;
+            padding: 21px;
+        }
+
+        .contact-icon {
+            width: 46px;
+            height: 46px;
+            font-size: 22px;
         }
 
         .contact-card h3 {
-            font-size: 18px;
+            font-size: 17px;
         }
 
-        .contact-buttons {
-            flex-direction: column;
+        .contact-support-banner {
+            margin-top: 38px;
+            padding: 34px 18px;
         }
 
-        .contact-buttons .btn {
-            width: 100%;
-        }
-
-        .contact-bottom {
-            margin-top: 35px;
-            padding: 30px 18px;
-        }
-
-        .contact-bottom h2 {
+        .contact-support-banner h2 {
             font-size: 22px;
         }
     }
@@ -300,209 +361,289 @@
 
     <!-- HERO -->
     <section class="contact-hero">
+
         <div class="contact-hero-content">
 
-            <span class="contact-label">AKLYTE CUSTOMER SUPPORT</span>
+            <span class="contact-label">
+                <i class="bi bi-chat-dots me-1"></i>
+                AKLYTE CONNECT
+            </span>
 
-            <h1>Let's Get in Touch</h1>
+            <h1>Get in Touch With Us</h1>
 
             <p>
-                Have a question about a project, purchase or source code access?
-                Choose the right channel and we'll help you.
+                Have a question, need technical assistance, or want to
+                collaborate? Choose the appropriate channel to get in touch
+                with AKLYTE.
             </p>
 
         </div>
+
     </section>
 
+    <!-- CONTACT OPTIONS -->
     <div class="contact-container">
 
-        <!-- INTRO -->
-        <div class="contact-intro">
-            <h2>We're Here to Help</h2>
-            <p>Choose the appropriate channel to get in touch with AKLYTE.</p>
-        </div>
+        <section class="contact-section">
 
-        <!-- CONTACT CARDS -->
-        <div class="row g-4">
-
-            <!-- BUSINESS -->
-            <div class="col-md-6 col-lg-4">
-                <div class="contact-card">
-                    <div class="contact-icon">
-                        <i class="bi bi-envelope"></i>
-                    </div>
-
-                    <h3>Business Enquiries</h3>
-
-                    <p>
-                        For general questions, business enquiries,
-                        partnerships and collaboration requests.
-                    </p>
-
-                    <a class="contact-link"
-                       href="mailto:aklyte200@gmail.com">
-                        aklyte200@gmail.com →
-                    </a>
-                </div>
+            <div class="contact-section-heading">
+                <h2>Contact Options</h2>
+                <p>Choose the appropriate channel to get in touch with AKLYTE.</p>
             </div>
 
-            <!-- CUSTOMER SUPPORT -->
-            <div class="col-md-6 col-lg-4">
-                <div class="contact-card">
-                    <div class="contact-icon">
-                        <i class="bi bi-headset"></i>
+            <div class="row g-4">
+
+                <!-- BUSINESS ENQUIRIES -->
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="contact-card">
+
+                        <div class="contact-icon">
+                            <i class="bi bi-envelope-at"></i>
+                        </div>
+
+                        <div class="contact-card-content">
+                            <h3>Business Enquiries</h3>
+
+                            <p>
+                                For general questions, business enquiries,
+                                partnerships and collaboration requests.
+                            </p>
+                        </div>
+
+                        <a
+                            href="mailto:aklyte200@gmail.com"
+                            class="contact-link"
+                        >
+                            aklyte200@gmail.com
+                            <i class="bi bi-arrow-up-right"></i>
+                        </a>
+
                     </div>
 
-                    <h3>Customer Support</h3>
+                </div>
 
-                    <p>
-                        For order issues, payment questions, GitHub invitations
-                        and product assistance.
-                    </p>
+                <!-- CUSTOMER SUPPORT -->
+                <div class="col-md-6 col-lg-4">
 
-                    <div class="contact-buttons">
+                    <div class="contact-card">
+
+                        <div class="contact-icon">
+                            <i class="bi bi-headset"></i>
+                        </div>
+
+                        <div class="contact-card-content">
+                            <h3>Customer Support</h3>
+
+                            <p>
+                                For order issues, payment questions,
+                                GitHub invitations and product assistance.
+                            </p>
+                        </div>
+
                         {% if user.is_authenticated %}
-                            <a class="btn btn-primary"
-                               href="{% url 'support_ticket_list' %}">
+
+                            <a
+                                href="{% url 'support_ticket_list' %}"
+                                class="contact-btn"
+                            >
+                                <i class="bi bi-ticket-perforated"></i>
                                 Open Support Tickets
                             </a>
 
-                            <a class="btn btn-outline-primary"
-                               href="{% url 'support_ticket_create' %}">
+                            <a
+                                href="{% url 'support_ticket_create' %}"
+                                class="contact-btn contact-btn-outline"
+                            >
+                                <i class="bi bi-plus-circle"></i>
                                 Create Support Request
                             </a>
+
                         {% else %}
-                            <a class="btn btn-primary"
-                               href="{% url 'customer_login' %}">
+
+                            <a
+                                href="{% url 'login' %}"
+                                class="contact-btn"
+                            >
+                                <i class="bi bi-box-arrow-in-right"></i>
                                 Login for Support
                             </a>
+
                         {% endif %}
+
                     </div>
+
                 </div>
-            </div>
 
-            <!-- LINKEDIN -->
-            <div class="col-md-6 col-lg-4">
-                <div class="contact-card">
-                    <div class="contact-icon">
-                        <i class="bi bi-linkedin"></i>
+                <!-- LINKEDIN -->
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="contact-card">
+
+                        <div class="contact-icon">
+                            <i class="bi bi-linkedin"></i>
+                        </div>
+
+                        <div class="contact-card-content">
+                            <h3>LinkedIn</h3>
+
+                            <p>
+                                Connect through the LinkedIn profile for
+                                professional updates and networking.
+                            </p>
+                        </div>
+
+                        <a
+                            href="https://www.linkedin.com/in/k-ansar/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="contact-link"
+                        >
+                            Visit LinkedIn Profile
+                            <i class="bi bi-arrow-up-right"></i>
+                        </a>
+
                     </div>
 
-                    <h3>LinkedIn</h3>
-
-                    <p>
-                        Connect through the LinkedIn profile for
-                        professional updates and networking.
-                    </p>
-
-                    <a class="contact-link"
-                       href="https://www.linkedin.com/in/k-ansar/"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        Visit LinkedIn Profile →
-                    </a>
                 </div>
-            </div>
 
-            <!-- INSTAGRAM -->
-            <div class="col-md-6 col-lg-4">
-                <div class="contact-card">
-                    <div class="contact-icon">
-                        <i class="bi bi-instagram"></i>
+                <!-- INSTAGRAM -->
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="contact-card">
+
+                        <div class="contact-icon">
+                            <i class="bi bi-instagram"></i>
+                        </div>
+
+                        <div class="contact-card-content">
+                            <h3>Instagram</h3>
+
+                            <p>
+                                Follow AKLYTE for updates, announcements
+                                and project highlights.
+                            </p>
+                        </div>
+
+                        <a
+                            href="https://www.instagram.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="contact-link"
+                        >
+                            Visit Instagram
+                            <i class="bi bi-arrow-up-right"></i>
+                        </a>
+
                     </div>
 
-                    <h3>Instagram</h3>
-
-                    <p>
-                        Follow AKLYTE for updates, announcements
-                        and project highlights.
-                    </p>
-
-                    <a class="contact-link"
-                       href="https://www.instagram.com/"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        Visit Instagram →
-                    </a>
                 </div>
-            </div>
 
-            <!-- GITHUB -->
-            <div class="col-md-6 col-lg-4">
-                <div class="contact-card">
-                    <div class="contact-icon">
-                        <i class="bi bi-github"></i>
+                <!-- GITHUB -->
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="contact-card">
+
+                        <div class="contact-icon">
+                            <i class="bi bi-github"></i>
+                        </div>
+
+                        <div class="contact-card-content">
+                            <h3>GitHub</h3>
+
+                            <p>
+                                Explore the AKLYTE GitHub organization
+                                and its software projects.
+                            </p>
+                        </div>
+
+                        <a
+                            href="https://github.com/aklyte-tech"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="contact-link"
+                        >
+                            Visit GitHub Organization
+                            <i class="bi bi-arrow-up-right"></i>
+                        </a>
+
                     </div>
 
-                    <h3>GitHub</h3>
-
-                    <p>
-                        Explore the AKLYTE GitHub organization
-                        and its software projects.
-                    </p>
-
-                    <a class="contact-link"
-                       href="https://github.com/aklyte-tech"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        Visit GitHub Organization →
-                    </a>
                 </div>
-            </div>
 
-            <!-- HELP CENTER -->
-            <div class="col-md-6 col-lg-4">
-                <div class="contact-card">
-                    <div class="contact-icon">
-                        <i class="bi bi-life-preserver"></i>
-                    </div>
+                <!-- HELP CENTER -->
+                <div class="col-md-6 col-lg-4">
 
-                    <h3>Help Center</h3>
+                    <div class="contact-card">
 
-                    <p>
-                        Find helpful information about purchases,
-                        accounts and project delivery.
-                    </p>
+                        <div class="contact-icon">
+                            <i class="bi bi-life-preserver"></i>
+                        </div>
 
-                    <div class="contact-buttons">
-                        <a class="btn btn-primary"
-                           href="{% url 'help_center' %}">
+                        <div class="contact-card-content">
+                            <h3>Help Center</h3>
+
+                            <p>
+                                Find helpful information about purchases,
+                                accounts and project delivery.
+                            </p>
+                        </div>
+
+                        <a
+                            href="{% url 'help_center' %}"
+                            class="contact-btn"
+                        >
+                            <i class="bi bi-book"></i>
                             Visit Help Center
                         </a>
 
-                        <a class="btn btn-outline-primary"
-                           href="{% url 'troubleshooting_home' %}">
+                        <a
+                            href="{% url 'troubleshooting_home' %}"
+                            class="contact-btn contact-btn-outline"
+                        >
+                            <i class="bi bi-tools"></i>
                             Troubleshooting Centre
                         </a>
+
                     </div>
+
                 </div>
+
             </div>
 
-        </div>
+        </section>
 
-        <!-- BOTTOM SUPPORT -->
-        <section class="contact-bottom">
-            <h2>Need Help with an Existing Order?</h2>
+        <!-- SUPPORT BANNER -->
+        <section class="contact-support-banner">
 
-            <p>
-                Visit our support system to report an issue
-                and track your support requests.
-            </p>
+            <div class="contact-support-banner-content">
 
-            {% if user.is_authenticated %}
-                <a href="{% url 'support_ticket_list' %}"
-                   class="btn">
-                    View My Support Tickets
+                <div class="banner-icon">
+                    <i class="bi bi-chat-square-text"></i>
+                </div>
+
+                <h2>We're Here to Help</h2>
+
+                <p>
+                    Couldn't find what you were looking for?
+                    Visit our Troubleshooting Centre or contact our
+                    support team for assistance.
+                </p>
+
+                <a
+                    href="{% url 'troubleshooting_home' %}"
+                    class="btn"
+                >
+                    <i class="bi bi-arrow-right-circle me-2"></i>
+                    Explore Troubleshooting Centre
                 </a>
-            {% else %}
-                <a href="{% url 'customer_login' %}"
-                   class="btn">
-                    Login to Your Account
-                </a>
-            {% endif %}
+
+            </div>
+
         </section>
 
     </div>
+
 </div>
 
 {% endblock %}

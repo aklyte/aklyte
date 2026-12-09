@@ -191,12 +191,19 @@
         flex-shrink: 0;
         align-items: center;
         justify-content: center;
-        width: 43px;
-        height: 43px;
-        border-radius: 10px;
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
         background: #edf4ff;
         color: var(--trouble-blue);
-        font-size: 19px;
+        font-size: 22px;
+        transition: .2s ease;
+    }
+
+    .trouble-category-card:hover .category-icon {
+        background: var(--trouble-blue);
+        color: #fff;
+        transform: scale(1.06);
     }
 
     .category-info h3 {
@@ -425,9 +432,9 @@
         }
 
         .category-icon {
-            width: 36px;
-            height: 36px;
-            font-size: 16px;
+            width: 38px;
+            height: 38px;
+            font-size: 18px;
         }
 
         .category-info h3 {
@@ -475,7 +482,10 @@
     <!-- HERO -->
     <section class="trouble-hero">
         <div class="trouble-hero-content">
-            <span class="trouble-label">AKLYTE CUSTOMER SUPPORT</span>
+            <span class="trouble-label">
+                <i class="bi bi-headset me-1"></i>
+                AKLYTE CUSTOMER SUPPORT
+            </span>
 
             <h1>How Can We Help You?</h1>
 
@@ -486,10 +496,12 @@
         </div>
     </section>
 
+    <!-- SEARCH -->
     <div class="trouble-search-wrap">
         <div class="trouble-search">
             <form method="GET">
                 <div class="row g-2">
+
                     <div class="col-lg-7">
                         <input
                             type="search"
@@ -503,9 +515,12 @@
                     <div class="col-lg-3">
                         <select name="category" class="form-select">
                             <option value="">All Categories</option>
+
                             {% for category in categories %}
-                                <option value="{{ category.slug }}"
-                                    {% if selected_category == category.slug %}selected{% endif %}>
+                                <option
+                                    value="{{ category.slug }}"
+                                    {% if selected_category == category.slug %}selected{% endif %}
+                                >
                                     {{ category.name }}
                                 </option>
                             {% endfor %}
@@ -514,9 +529,11 @@
 
                     <div class="col-lg-2">
                         <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-1"></i>
                             Search
                         </button>
                     </div>
+
                 </div>
             </form>
         </div>
@@ -526,6 +543,7 @@
 
         <!-- CATEGORIES -->
         <section class="trouble-section">
+
             <div class="trouble-section-heading">
                 <div>
                     <h2>Browse by Category</h2>
@@ -534,14 +552,19 @@
             </div>
 
             <div class="row g-3">
+
                 {% for category in categories %}
+
                     <div class="col-6 col-lg-4 col-xl-3">
-                        <a href="?category={{ category.slug }}"
-                           class="trouble-category-card">
+
+                        <a
+                            href="?category={{ category.slug }}"
+                            class="trouble-category-card"
+                        >
 
                             <div class="category-icon">
                                 {% if category.icon_class %}
-                                    <i class="{{ category.icon_class }}"></i>
+                                    <i class="bi {{ category.icon_class }}"></i>
                                 {% else %}
                                     <i class="bi bi-tools"></i>
                                 {% endif %}
@@ -549,6 +572,7 @@
 
                             <div class="category-info">
                                 <h3>{{ category.name }}</h3>
+
                                 {% if category.description %}
                                     <p>{{ category.description|truncatewords:10 }}</p>
                                 {% else %}
@@ -557,12 +581,17 @@
                             </div>
 
                         </a>
+
                     </div>
+
                 {% empty %}
+
                     <div class="col-12">
                         <p class="text-muted">No categories available.</p>
                     </div>
+
                 {% endfor %}
+
             </div>
         </section>
 
@@ -570,6 +599,7 @@
         <section class="trouble-section">
 
             <div class="trouble-section-heading">
+
                 <div>
                     <h2>
                         {% if search or selected_category %}
@@ -578,25 +608,34 @@
                             Troubleshooting Articles
                         {% endif %}
                     </h2>
+
                     <p>Step-by-step guides to help resolve common issues.</p>
                 </div>
 
                 {% if search or selected_category %}
-                    <a href="{% url 'troubleshooting_home' %}"
-                       class="btn btn-outline-secondary btn-sm">
+                    <a
+                        href="{% url 'troubleshooting_home' %}"
+                        class="btn btn-outline-secondary btn-sm"
+                    >
+                        <i class="bi bi-x-circle me-1"></i>
                         Clear Filters
                     </a>
                 {% endif %}
+
             </div>
 
             <div class="row g-4">
 
                 {% for article in articles %}
+
                     <div class="col-md-6 col-xl-4">
+
                         <article class="trouble-article-card">
+
                             <div class="trouble-article-body">
 
                                 <span class="article-category">
+                                    <i class="bi bi-folder2-open me-1"></i>
                                     {{ article.category.name }}
                                 </span>
 
@@ -604,6 +643,7 @@
 
                                 {% if article.error_code %}
                                     <div class="article-error">
+                                        <i class="bi bi-exclamation-circle me-1"></i>
                                         Error: {{ article.error_code }}
                                     </div>
                                 {% endif %}
@@ -617,45 +657,65 @@
                                     <div>
                                         {% if article.responsibility == "customer" %}
                                             <span class="responsibility-badge responsibility-customer">
+                                                <i class="bi bi-person me-1"></i>
                                                 Customer-side
                                             </span>
+
                                         {% elif article.responsibility == "aklyte" %}
                                             <span class="responsibility-badge responsibility-aklyte">
+                                                <i class="bi bi-building me-1"></i>
                                                 AKLYTE-side
                                             </span>
+
                                         {% elif article.responsibility == "external" %}
                                             <span class="responsibility-badge responsibility-external">
+                                                <i class="bi bi-cloud me-1"></i>
                                                 External service
                                             </span>
                                         {% endif %}
                                     </div>
 
-                                    <a href="{% url 'troubleshooting_article_detail' article.slug %}"
-                                       class="article-view-link">
-                                        View Solution →
+                                    <a
+                                        href="{% url 'troubleshooting_article_detail' article.slug %}"
+                                        class="article-view-link"
+                                    >
+                                        View Solution
+                                        <i class="bi bi-arrow-right"></i>
                                     </a>
 
                                 </div>
 
                             </div>
+
                         </article>
+
                     </div>
 
                 {% empty %}
+
                     <div class="col-12">
+
                         <div class="trouble-empty">
+                            <i class="bi bi-search text-primary fs-1 mb-3 d-block"></i>
+
                             <h3>No Articles Found</h3>
+
                             <p>
                                 We couldn't find a matching troubleshooting guide.
                                 Try another search or browse a different category.
                             </p>
 
-                            <a href="{% url 'troubleshooting_home' %}"
-                               class="btn btn-outline-primary">
+                            <a
+                                href="{% url 'troubleshooting_home' %}"
+                                class="btn btn-outline-primary"
+                            >
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>
                                 View All Articles
                             </a>
                         </div>
+
                     </div>
+
                 {% endfor %}
 
             </div>
@@ -663,6 +723,9 @@
 
         <!-- SUPPORT CTA -->
         <section class="trouble-support">
+
+            <i class="bi bi-headset fs-1 mb-3 d-block"></i>
+
             <h2>Still Need Assistance?</h2>
 
             <p>
@@ -671,8 +734,10 @@
             </p>
 
             <a href="{% url 'support_ticket_create' %}" class="btn">
+                <i class="bi bi-ticket-perforated me-2"></i>
                 Create a Support Ticket
             </a>
+
         </section>
 
     </div>
