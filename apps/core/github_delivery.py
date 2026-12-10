@@ -125,39 +125,85 @@ def send_repository_invitation(access):
     return access
 
 
+
 def refresh_repository_access(access):
     if access.status == GitHubAccess.REVOKED:
         return access
+
     profile = _profile_for_customer(access.customer)
-    if profile.github_user_id != access.github_user_id and access.github_user_id:
-        raise GitHubDeliveryError("The connected GitHub account differs from the invited account.")
+
+    if (
+        profile.github_user_id != access.github_user_id
+        and access.github_user_id
+    ):
+        raise GitHubDeliveryError(
+            "The connected GitHub account differs from the invited account."
+        )
+
     token = _installation_token()
-    _check_repository(token, access.repo_owner, access.repo_name)
+
+    _check_repository(
+        token,
+        access.repo_owner,
+        access.repo_name,
+    )
 
     response = requests.get(
-        f"{API}/repos/{access.repo_owner}/{access.repo_name}/collaborators/{profile.github_username}/permission",
-        headers=_headers(token), timeout=20
+        f"{API}/repos/{access.repo_owner}/{access.repo_name}"
+        f"/collaborators/{profile.github_username}/permission",
+        headers=_headers(token),
+        timeout=20,
     )
+
     if response.status_code == 200:
         became_active = access.status != GitHubAccess.ACTIVE
+
         access.status = GitHubAccess.ACTIVE
         access.accepted_at = access.accepted_at or timezone.now()
         access.last_error = ""
         access.save()
+
         if became_active:
-            from .notifications import send_customer_email
-            send_customer_email(
-                access.customer,
-                f"Repository access active — {access.repo_name}",
-                f"Hello {access.customer.username},\\n\\nGitHub has confirmed your access to {access.repo_owner}/{access.repo_name}. You can now clone the repository using:\\n\\ngit clone https://github.com/{access.repo_owner}/{access.repo_name}.git\\n\\nYour AKLYTE account also shows the current delivery status.",
-            )
+            try:
+                from .notifications import send_customer_email
+
+                send_customer_email(
+                    access.customer,
+                    f"Repository access active — {access.repo_name}",
+                    (
+                        f"Hello {access.customer.username},\n\n"
+                        f"GitHub has confirmed your access to "
+                        f"{access.repo_owner}/{access.repo_name}.\n\n"
+                        "You can now clone the repository using:\n\n"
+                        f"git clone https://github.com/"
+                        f"{access.repo_owner}/{access.repo_name}.git\n\n"
+                        "Your AKLYTE account also shows the current "
+                        "delivery status."
+                    ),
+                )
+
+            except Exception:
+                import logging
+                logging.getLogger(__name__).exception(
+                    "Repository access email failed for GitHubAccess %s",
+                    access.pk,
+                )
+
     elif response.status_code == 404:
-        # Not yet accepted / collaborator access not yet active.
-        if access.status not in (GitHubAccess.PENDING, GitHubAccess.INVITATION_SENT):
+        if access.status not in (
+            GitHubAccess.PENDING,
+            GitHubAccess.INVITATION_SENT,
+        ):
             access.status = GitHubAccess.PENDING
+
         access.save(update_fields=["status", "updated_at"])
+
     else:
-        raise GitHubDeliveryError(f"Could not check GitHub collaborator status ({response.status_code}).")
+        raise GitHubDeliveryError(
+            f"Could not check GitHub collaborator status "
+            f"({response.status_code})."
+        )
+
     return access
 
 
