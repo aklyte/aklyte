@@ -329,17 +329,16 @@
 
     {% endif %}
 
-    <!-- REFRESH STATUS -->
-    <form method="post"
-          action="{% url 'github_access_refresh' access.pk %}">
-
-        {% csrf_token %}
-
-        <button type="submit" class="refresh-button">
-            Check GitHub Access Status
-        </button>
-
-    </form>
+    <!-- OPEN PURCHASED GITHUB REPOSITORY -->
+{% if access.status == 'active' %}
+    <a href="https://github.com/{{ access.repo_owner }}/{{ access.repo_name }}"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="refresh-button"
+       style="display: inline-block; text-decoration: none;">
+        Open GitHub Repository
+    </a>
+{% endif %}
 
 </div>
 
