@@ -1,37 +1,43 @@
 
 <style>
     .product-card {
-        background: #ffffff;
-        border: 1px solid #e7edf5;
-        border-radius: 14px;
-        overflow: hidden;
-        transition: all .3s ease;
+        position: relative;
+        height: 100%;
         display: flex;
         flex-direction: column;
+        background: #ffffff;
+        border: 1px solid #e8edf5;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: transform .3s ease, box-shadow .3s ease,
+                    border-color .3s ease;
     }
 
     .product-card:hover {
-        transform: translateY(-6px);
-        border-color: #b9d3ff;
-        box-shadow: 0 15px 35px rgba(20, 65, 130, .12);
+        transform: translateY(-7px);
+        border-color: #c8d9fa;
+        box-shadow: 0 18px 40px rgba(15, 45, 90, .12);
     }
 
+    /* PRODUCT IMAGE */
     .product-image {
+        position: relative;
         display: block;
-        height: 205px;
-        background: #f1f5fb;
+        height: 215px;
         overflow: hidden;
+        background: #f3f6fb;
+        text-decoration: none;
     }
 
     .product-image img {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform .4s ease;
+        transition: transform .5s ease;
     }
 
     .product-card:hover .product-image img {
-        transform: scale(1.06);
+        transform: scale(1.07);
     }
 
     .image-placeholder {
@@ -40,13 +46,23 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(135deg, #0b1d3a, #1b4c91);
+        background: linear-gradient(135deg, #071a36, #1557a6);
         color: #ffffff;
-        font-size: 25px;
-        font-weight: 800;
+        font-size: 30px;
+        font-weight: 900;
         letter-spacing: 3px;
     }
 
+    /* IMAGE OVERLAY */
+    .product-image::after {
+        content: "";
+        position: absolute;
+        inset: 55% 0 0;
+        background: linear-gradient(transparent, rgba(4, 18, 40, .18));
+        pointer-events: none;
+    }
+
+    /* CARD BODY */
     .product-card-body {
         padding: 20px;
         display: flex;
@@ -54,71 +70,112 @@
         flex: 1;
     }
 
+    /* CATEGORY */
     .product-category {
-        display: inline-block;
-        color: #2878ff;
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        max-width: 100%;
+        color: #2167d5;
         background: #edf4ff;
+        border: 1px solid #dceaff;
         border-radius: 5px;
         padding: 5px 9px;
-        font-size: 11px;
-        font-weight: 700;
+        font-size: 10px;
+        font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: .5px;
-        margin-bottom: 12px;
-        width: fit-content;
+        letter-spacing: .7px;
+        margin-bottom: 13px;
     }
 
+    /* TITLE */
     .product-title {
+        display: inline-block;
         color: #142440;
-        font-size: 17px;
-        font-weight: 750;
-        line-height: 1.4;
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.5;
         text-decoration: none;
+        transition: color .2s ease;
     }
 
     .product-title:hover {
         color: #2878ff;
     }
 
+    /* DESCRIPTION */
     .product-description {
         color: #718096;
         font-size: 13px;
-        line-height: 1.7;
+        line-height: 1.75;
         margin-top: 10px;
-        margin-bottom: 20px;
+        margin-bottom: 22px;
         flex: 1;
     }
 
+    /* FOOTER */
     .product-card-actions {
         margin-top: auto;
+        padding-top: 15px;
+        border-top: 1px solid #edf1f6;
     }
 
     .product-view-btn {
-        display: block;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
         width: 100%;
-        text-align: center;
-        padding: 11px 15px;
-        border: 1px solid #2878ff;
-        border-radius: 7px;
-        color: #2878ff;
+        padding: 12px 15px;
+        border: 1px solid #1769e0;
+        border-radius: 8px;
+        background: #1769e0;
+        color: #ffffff;
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 800;
         text-decoration: none;
         transition: all .25s ease;
     }
 
     .product-view-btn:hover {
-        background: #2878ff;
+        background: #1055bd;
+        border-color: #1055bd;
         color: #ffffff;
+        box-shadow: 0 5px 14px rgba(23, 105, 224, .2);
+    }
+
+    .product-view-btn .arrow {
+        transition: transform .25s ease;
+    }
+
+    .product-view-btn:hover .arrow {
+        transform: translateX(4px);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 576px) {
+        .product-image {
+            height: 190px;
+        }
+
+        .product-card-body {
+            padding: 16px;
+        }
+
+        .product-title {
+            font-size: 15px;
+        }
     }
 </style>
 
+<div class="col-sm-6 col-lg-3 mb-4">
 
-<div class="col-sm-6 col-lg-3">
+    <article class="product-card">
 
-    <article class="product-card h-100">
-
-        <a href="{{ product.get_absolute_url }}" class="product-image">
+        <!-- PRODUCT IMAGE -->
+        <a href="{{ product.get_absolute_url }}"
+           class="product-image"
+           aria-label="View {{ product.name }}">
 
             {% if product.thumbnail %}
                 <img src="{{ product.thumbnail.url }}"
@@ -132,12 +189,15 @@
 
         </a>
 
+        <!-- PRODUCT CONTENT -->
         <div class="product-card-body">
 
+            <!-- CATEGORY -->
             <span class="product-category">
                 {{ product.category.name }}
             </span>
 
+            <!-- PRODUCT TITLE -->
             <h3 class="h6 mb-0">
                 <a class="product-title"
                    href="{{ product.get_absolute_url }}">
@@ -145,15 +205,23 @@
                 </a>
             </h3>
 
+            <!-- DESCRIPTION -->
             <p class="product-description">
                 {{ product.short_description|truncatechars:95 }}
             </p>
 
+            <!-- ACTION -->
             <div class="product-card-actions">
+
                 <a class="product-view-btn"
                    href="{{ product.get_absolute_url }}">
-                    View Details →
+
+                    View Project
+
+                    <span class="arrow" aria-hidden="true">→</span>
+
                 </a>
+
             </div>
 
         </div>

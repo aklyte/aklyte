@@ -45,6 +45,12 @@
     word-break: break-word;
 }
 
+/* Repository owner and name are plain text, not organization links */
+.repo-name span {
+    color: #71829a;
+    cursor: default;
+}
+
 .access-status {
     display: inline-block;
     padding: 7px 12px;
@@ -168,20 +174,29 @@
     line-height: 1.6;
 }
 
-.refresh-button {
-    margin-top: 18px;
-    padding: 10px 15px;
+/* Direct purchased repository button */
+.open-repository-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 11px 17px;
     border-radius: 8px;
     border: 1px solid #1769e0;
-    color: #1769e0;
-    background: white;
+    background: #1769e0;
+    color: #fff;
     font-size: 12px;
     font-weight: 800;
-    cursor: pointer;
+    text-decoration: none;
+    transition: .2s ease;
 }
 
-.refresh-button:hover {
-    background: #edf4ff;
+.open-repository-button:hover {
+    background: #1055bd;
+    border-color: #1055bd;
+    color: #fff;
+    transform: translateY(-1px);
 }
 
 .empty-access {
@@ -219,6 +234,11 @@
     .copy-button {
         align-self: flex-end;
     }
+
+    .open-repository-button {
+        width: 100%;
+        box-sizing: border-box;
+    }
 }
 </style>
 
@@ -241,8 +261,9 @@
                 {{ access.order_item.product_name }}
             </h2>
 
+            <!-- Plain text: NOT a link to the organization -->
             <div class="repo-name">
-                {{ access.repo_owner }}/{{ access.repo_name }}
+                <span>{{ access.repo_owner }}/{{ access.repo_name }}</span>
             </div>
         </div>
 
@@ -289,9 +310,10 @@
 
         <div class="active-box">
             Repository access confirmed by GitHub.
-            You can now clone your purchased project.
+            You can now access and clone your purchased project.
         </div>
 
+        <!-- CLONE COMMAND -->
         <div class="clone-section">
 
             <label>Git Clone Command</label>
@@ -317,6 +339,16 @@
 
         </div>
 
+        <!-- OPEN ONLY THE PURCHASED REPOSITORY -->
+        <a href="https://github.com/{{ access.repo_owner }}/{{ access.repo_name }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="open-repository-button">
+
+            Open Purchased Repository
+
+        </a>
+
     {% endif %}
 
     <!-- DELIVERY ERROR -->
@@ -329,17 +361,6 @@
 
     {% endif %}
 
-    <!-- OPEN PURCHASED GITHUB REPOSITORY -->
-{% if access.status == 'active' %}
-    <a href="https://github.com/{{ access.repo_owner }}/{{ access.repo_name }}"
-       target="_blank"
-       rel="noopener noreferrer"
-       class="refresh-button"
-       style="display: inline-block; text-decoration: none;">
-        Open GitHub Repository
-    </a>
-{% endif %}
-
 </div>
 
 {% empty %}
@@ -351,8 +372,7 @@
     <p>
         Your purchased source-code repositories will appear here
         after a verified payment and successful GitHub delivery.
-        Once an invitation is sent, you can accept it through GitHub
-        and check your access status here.
+        Once an invitation is sent, you can accept it through GitHub.
     </p>
 
 </div>
@@ -362,9 +382,11 @@
 <!-- COPY COMMAND SCRIPT -->
 <script>
 function copyCloneCommand(elementId, button) {
+
     const command = document.getElementById(elementId).textContent.trim();
 
     navigator.clipboard.writeText(command).then(function () {
+
         const originalText = button.textContent;
 
         button.textContent = "Copied!";
@@ -374,7 +396,9 @@ function copyCloneCommand(elementId, button) {
         }, 1800);
 
     }).catch(function () {
+
         button.textContent = "Copy failed";
+
     });
 }
 </script>

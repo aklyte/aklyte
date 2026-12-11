@@ -1337,6 +1337,7 @@ def _razorpay_auth():
 
 
 
+
 def _mark_payment_captured(
     payment,
     provider_payment_id,
@@ -1344,12 +1345,17 @@ def _mark_payment_captured(
     webhook_verified=False,
     raw_event=None,
 ):
-    """Mark verified payment as captured without external delivery calls."""
+    """Mark a verified payment as captured and trigger fulfillment once."""
+
+    import logging
+
+    logger = logging.getLogger(__name__)
 
     with transaction.atomic():
         locked = Payment.objects.select_for_update().get(pk=payment.pk)
 
         locked.status = Payment.CAPTURED
+
         if provider_payment_id:
             locked.provider_payment_id = provider_payment_id
 
@@ -1367,30 +1373,58 @@ def _mark_payment_captured(
 
         order = Order.objects.select_for_update().get(pk=locked.order_id)
 
-        if order.status != Order.PAID:
+        newly_paid = order.status != Order.PAID
+
+        if newly_paid:
             order.status = Order.PAID
             order.save(update_fields=["status", "updated_at"])
 
-            # Create pending GitHub access records only.
-            # No email or GitHub API request is made here.
-            def create_pending_access_records(order_id=order.pk):
-                import logging
-
+            def fulfill_paid_order(order_id=order.pk):
                 try:
-                    from .github_delivery import (
-                        create_access_records_for_paid_order,
-                    )
+                    paid_order = Order.objects.select_related(
+                        "user"
+                    ).get(pk=order_id)
 
-                    paid_order = Order.objects.get(pk=order_id)
-                    create_access_records_for_paid_order(paid_order)
+                    from .github_delivery import deliver_paid_order
+                    from .notifications import send_customer_email
+
+                    # Create access records and send GitHub invitations.
+                    deliver_paid_order(paid_order)
 
                 except Exception:
-                    logging.getLogger(__name__).exception(
-                        "Could not create GitHub access records for order %s",
+                    logger.exception(
+                        "GitHub delivery failed for order %s",
                         order_id,
                     )
 
-            transaction.on_commit(create_pending_access_records)
+                try:
+                    paid_order = Order.objects.select_related(
+                        "user"
+                    ).get(pk=order_id)
+
+                    from .notifications import send_customer_email
+
+                    send_customer_email(
+                        paid_order.user,
+                        f"Payment confirmed — {paid_order.order_number}",
+                        (
+                            f"Hello {paid_order.user.username},\n\n"
+                            f"We have confirmed your payment for AKLYTE "
+                            f"order {paid_order.order_number}.\n"
+                            f"Total: {paid_order.currency} "
+                            f"{paid_order.total}\n\n"
+                            "You can view your order and GitHub delivery "
+                            "status from your AKLYTE account."
+                        ),
+                    )
+
+                except Exception:
+                    logger.exception(
+                        "Payment confirmation email failed for order %s",
+                        order_id,
+                    )
+
+            transaction.on_commit(fulfill_paid_order)
 
     return locked
 
