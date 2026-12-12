@@ -1244,8 +1244,10 @@ def management_review_edit(request, pk):
 @staff_role_required(AdminProfile.SUPER_ADMIN, AdminProfile.ORDER_MANAGER)
 def management_payments(request):
     payments = Payment.objects.select_related(
-        "order",
-        "order__user"
+    "order",
+    "order__user"
+    ).filter(
+        created_at__date__gte="2026-12-10"
     ).order_by("-created_at")
 
     query = request.GET.get("q", "").strip()
@@ -1285,8 +1287,10 @@ def management_payments(request):
 @staff_role_required(AdminProfile.SUPER_ADMIN, AdminProfile.ORDER_MANAGER)
 def management_orders(request):
     orders = Order.objects.select_related("user").prefetch_related(
-        "items",
-        "payments"
+    "items",
+    "payments"
+    ).filter(
+        created_at__date__gte="2026-12-10"
     )
 
     query = request.GET.get("q", "").strip()
@@ -1796,7 +1800,14 @@ def management_github_retry(request, access_id):
 
 @staff_required
 def management_github_access(request):
-    accesses = GitHubAccess.objects.select_related("customer", "order_item", "order_item__order", "order_item__product")
+    accesses = GitHubAccess.objects.select_related(
+    "customer",
+    "order_item",
+    "order_item__order",
+    "order_item__product"
+    ).filter(
+        order_item__order__created_at__date__gte="2026-12-10"
+    )
     return render(request, "management/github_access.html", {"accesses": accesses})
 
 
