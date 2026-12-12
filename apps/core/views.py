@@ -146,13 +146,35 @@ def management_logout(request):
     return redirect("management_dashboard")
 
 
+
 @staff_required
 def management_dashboard(request):
     User = get_user_model()
     today = timezone.localdate()
+    start_date = "2026-12-10"
 
-    paid_orders = Order.objects.filter(status=Order.PAID)
-    today_paid_orders = paid_orders.filter(created_at__date=today)
+    # Orders from December 10 onwards
+    recent_period_orders = Order.objects.filter(
+        created_at__date__gte=start_date
+    )
+
+    paid_orders = recent_period_orders.filter(
+        status=Order.PAID
+    )
+
+    today_paid_orders = paid_orders.filter(
+        created_at__date=today
+    )
+
+    # Payments from December 10 onwards
+    recent_period_payments = Payment.objects.filter(
+        created_at__date__gte=start_date
+    )
+
+    # GitHub access linked to orders from December 10 onwards
+    recent_period_github = GitHubAccess.objects.filter(
+        order_item__order__created_at__date__gte=start_date
+    )
 
     context = {
         # Sales and revenue
@@ -164,22 +186,24 @@ def management_dashboard(request):
             total=Sum("total")
         )["total"] or 0,
 
-        "total_orders": Order.objects.count(),
+        "total_orders": recent_period_orders.count(),
         "paid_orders_count": paid_orders.count(),
-        "pending_orders_count": Order.objects.filter(
+
+        "pending_orders_count": recent_period_orders.filter(
             status=Order.PENDING_PAYMENT
         ).count(),
-        "today_orders_count": Order.objects.filter(
+
+        "today_orders_count": recent_period_orders.filter(
             created_at__date=today
         ).count(),
 
-        # Customers
+        # Customers - unchanged
         "customer_count": User.objects.filter(
             is_staff=False,
             is_superuser=False
         ).count(),
 
-        # Products
+        # Products - unchanged
         "product_count": Product.objects.count(),
         "published_count": Product.objects.filter(
             status=Product.PUBLISHED
@@ -190,27 +214,27 @@ def management_dashboard(request):
         "category_count": Category.objects.count(),
 
         # Payments
-        "payment_count": Payment.objects.count(),
-        "captured_payment_count": Payment.objects.filter(
+        "payment_count": recent_period_payments.count(),
+        "captured_payment_count": recent_period_payments.filter(
             status=Payment.CAPTURED
         ).count(),
-        "failed_payment_count": Payment.objects.filter(
+        "failed_payment_count": recent_period_payments.filter(
             status=Payment.FAILED
         ).count(),
 
         # GitHub delivery
-        "github_access_count": GitHubAccess.objects.count(),
-        "github_pending_count": GitHubAccess.objects.filter(
+        "github_access_count": recent_period_github.count(),
+        "github_pending_count": recent_period_github.filter(
             status__in=[
                 GitHubAccess.PENDING,
                 GitHubAccess.INVITATION_SENT
             ]
         ).count(),
-        "github_failed_count": GitHubAccess.objects.filter(
+        "github_failed_count": recent_period_github.filter(
             status=GitHubAccess.FAILED
         ).count(),
 
-        # Help and Support
+        # Help and Support - unchanged
         "open_support_count": SupportTicket.objects.filter(
             status=SupportTicket.OPEN
         ).count(),
@@ -218,11 +242,12 @@ def management_dashboard(request):
             status=SupportTicket.IN_PROGRESS
         ).count(),
 
-        # Recent activity
-        "recent_orders": Order.objects.select_related(
+        # Recent orders
+        "recent_orders": recent_period_orders.select_related(
             "user"
         ).order_by("-created_at")[:5],
 
+        # Recent products - unchanged
         "recent_products": Product.objects.select_related(
             "category"
         ).order_by("-created_at")[:5],
