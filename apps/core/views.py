@@ -922,7 +922,11 @@ def support_ticket_list(request):
 
 
 
-@user_passes_test(lambda u: u.is_authenticated and u.is_active, login_url="customer_login")
+
+@user_passes_test(
+    lambda u: u.is_authenticated and u.is_active,
+    login_url="customer_login"
+)
 def support_ticket_create(request):
     orders = Order.objects.filter(user=request.user)
 
@@ -934,11 +938,22 @@ def support_ticket_create(request):
 
         order = orders.filter(pk=order_id).first() if order_id else None
 
-        if not subject or not message or len(subject) > 160 or len(message) > 5000:
-            messages.error(request, "Enter a subject and message within the allowed limits.")
+        if (
+            not subject
+            or not message
+            or len(subject) > 160
+            or len(message) > 5000
+        ):
+            messages.error(
+                request,
+                "Enter a subject and message within the allowed limits."
+            )
 
         elif len(images) > 5:
-            messages.error(request, "You can upload a maximum of 5 images.")
+            messages.error(
+                request,
+                "You can upload a maximum of 5 images."
+            )
 
         else:
             try:
@@ -959,6 +974,40 @@ def support_ticket_create(request):
                             image=image,
                         )
 
+                # Notify AKLYTE admin about the new ticket
+                try:
+                    customer_name = (
+                        request.user.get_full_name()
+                        or request.user.username
+                    )
+
+                    send_mail(
+                        subject=(
+                            f"New Support Ticket #{ticket.pk} - "
+                            f"{ticket.subject}"
+                        ),
+                        message=(
+                            "A new support ticket has been submitted.\n\n"
+                            f"Ticket ID: #{ticket.pk}\n"
+                            f"Customer: {customer_name}\n"
+                            f"Email: {request.user.email or 'Not provided'}\n"
+                            f"Subject: {ticket.subject}\n\n"
+                            f"Message:\n{ticket.message}\n"
+                        ),
+                        from_email=settings.DEFAULT_FROM_EMAIL,
+                        recipient_list=[
+                            settings.SUPPORT_NOTIFICATION_EMAIL
+                        ],
+                        fail_silently=False,
+                    )
+
+                except Exception:
+                    import logging
+                    logging.getLogger(__name__).exception(
+                        "Failed to email admin about support ticket #%s",
+                        ticket.pk
+                    )
+
                 messages.success(
                     request,
                     f"Support ticket #{ticket.pk} was submitted successfully."
@@ -973,7 +1022,8 @@ def support_ticket_create(request):
         "accounts/support_ticket_form.html",
         {"orders": orders}
     )
-    
+
+  
 @user_passes_test(lambda u: u.is_authenticated and u.is_active, login_url="customer_login")
 def support_ticket_detail(request, ticket_id):
     ticket = get_object_or_404(SupportTicket, pk=ticket_id, user=request.user)
@@ -1003,12 +1053,16 @@ def product_review_create(request, order_item_id):
 
 
 
-@staff_role_required(AdminProfile.SUPER_ADMIN, AdminProfile.SUPPORT_MANAGER)
+
+@staff_role_required(
+    AdminProfile.SUPER_ADMIN,
+    AdminProfile.SUPPORT_MANAGER
+)
 def management_support_tickets(request):
     all_tickets = SupportTicket.objects.select_related(
-                "user",
-                "order",
-                ).prefetch_related("attachments")
+        "user",
+        "order",
+    ).prefetch_related("attachments")
 
     if request.method == "POST":
         ticket = get_object_or_404(
@@ -1018,12 +1072,22 @@ def management_support_tickets(request):
 
         status = request.POST.get("status")
         priority = request.POST.get("priority")
-        response_text = request.POST.get("staff_response", "").strip()
+        response_text = request.POST.get(
+            "staff_response",
+            ""
+        ).strip()
 
         valid_status = status in dict(SupportTicket.STATUS_CHOICES)
         valid_priority = priority in dict(SupportTicket.PRIORITY_CHOICES)
 
-        if valid_status and valid_priority and len(response_text) <= 5000:
+        if (
+            valid_status
+            and valid_priority
+            and len(response_text) <= 5000
+        ):
+            # Keep the previous response to detect an actual reply change
+            previous_response = ticket.staff_response or ""
+
             ticket.status = status
             ticket.priority = priority
             ticket.staff_response = response_text
@@ -1042,9 +1106,58 @@ def management_support_tickets(request):
                 f"Updated support request #{ticket.pk}"
             )
 
-            messages.success(request, "Support request updated.")
+            # Email customer only when a new or changed response is added
+            if (
+                response_text
+                and response_text != previous_response
+                and ticket.user.email
+            ):
+                try:
+                    customer_name = (
+                        ticket.user.get_full_name()
+                        or ticket.user.username
+                    )
+
+                    send_mail(
+                        subject=(
+                            f"AKLYTE Support Update - "
+                            f"Ticket #{ticket.pk}"
+                        ),
+                        message=(
+                            f"Hello {customer_name},\n\n"
+                            "Our support team has replied to your ticket.\n\n"
+                            f"Ticket ID: #{ticket.pk}\n"
+                            f"Subject: {ticket.subject}\n\n"
+                            "Support Response:\n"
+                            f"{response_text}\n\n"
+                            f"Ticket Status: {ticket.get_status_display()}\n\n"
+                            "You can log in to your AKLYTE account "
+                            "to view your support ticket.\n\n"
+                            "Regards,\n"
+                            "AKLYTE Support Team"
+                        ),
+                        from_email=settings.DEFAULT_FROM_EMAIL,
+                        recipient_list=[ticket.user.email],
+                        fail_silently=False,
+                    )
+
+                except Exception:
+                    import logging
+                    logging.getLogger(__name__).exception(
+                        "Failed to email customer about support ticket #%s",
+                        ticket.pk
+                    )
+
+            messages.success(
+                request,
+                "Support request updated."
+            )
+
         else:
-            messages.error(request, "Invalid status, priority, or response.")
+            messages.error(
+                request,
+                "Invalid status, priority, or response."
+            )
 
         return redirect("management_support_tickets")
 
@@ -1056,11 +1169,11 @@ def management_support_tickets(request):
 
     if query:
         tickets = tickets.filter(
-            Q(subject__icontains=query) |
-            Q(message__icontains=query) |
-            Q(user__username__icontains=query) |
-            Q(user__email__icontains=query) |
-            Q(order__order_number__icontains=query)
+            Q(subject__icontains=query)
+            | Q(message__icontains=query)
+            | Q(user__username__icontains=query)
+            | Q(user__email__icontains=query)
+            | Q(order__order_number__icontains=query)
         )
 
     if selected_status in dict(SupportTicket.STATUS_CHOICES):
@@ -1078,12 +1191,15 @@ def management_support_tickets(request):
         "priority_choices": SupportTicket.PRIORITY_CHOICES,
 
         "total_tickets": all_tickets.count(),
+
         "open_count": all_tickets.filter(
             status=SupportTicket.OPEN
         ).count(),
+
         "in_progress_count": all_tickets.filter(
             status=SupportTicket.IN_PROGRESS
         ).count(),
+
         "resolved_count": all_tickets.filter(
             status=SupportTicket.RESOLVED
         ).count(),

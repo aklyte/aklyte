@@ -144,3 +144,8 @@ if R2_ACCOUNT_ID and R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY and R2_ENDPOINT_U
             "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
         },
     }
+
+SUPPORT_NOTIFICATION_EMAIL = env(
+    "SUPPORT_NOTIFICATION_EMAIL",
+    default="aklyte200@gmail.com"
+)
