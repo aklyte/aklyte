@@ -28,3 +28,4 @@ tzdata==2026.6
 urllib3==2.8.0
 gunicorn
 whitenoise==6.12.0
+resend
