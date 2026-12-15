@@ -84,15 +84,27 @@ RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="")
 RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", default="")
 
 
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="AKLYTE <noreply@localhost>")
-EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
-EMAIL_HOST = env("EMAIL_HOST", default="localhost")
-EMAIL_PORT = env.int("EMAIL_PORT", default=587)
-EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
-EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
-EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+# Resend Email Configuration
+DEFAULT_FROM_EMAIL = env(
+    "DEFAULT_FROM_EMAIL",
+    default="AKLYTE <support@aklyte.com>"
+)
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = "smtp.resend.com"
+EMAIL_PORT = 587
+EMAIL_HOST_USER = "resend"
+EMAIL_HOST_PASSWORD = env("RESEND_API_KEY", default="")
+EMAIL_USE_TLS = True
+EMAIL_USE_SSL = False
+EMAIL_TIMEOUT = 10
+
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
-EMAIL_TIMEOUT = 5
+
+SUPPORT_NOTIFICATION_EMAIL = env(
+    "SUPPORT_NOTIFICATION_EMAIL",
+    default="aklyte200@gmail.com"
+)
 
 RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", default="")
 
@@ -144,8 +156,3 @@ if R2_ACCOUNT_ID and R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY and R2_ENDPOINT_U
             "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
         },
     }
-
-SUPPORT_NOTIFICATION_EMAIL = env(
-    "SUPPORT_NOTIFICATION_EMAIL",
-    default="aklyte200@gmail.com"
-)
