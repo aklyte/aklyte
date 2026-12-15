@@ -38,6 +38,22 @@ from .models import (
     TroubleshootingCategory, TroubleshootingArticle,
     TroubleshootingIncident,
 )
+import resend
+
+def send_resend_email(subject, message, recipient):
+    api_key = settings.RESEND_API_KEY
+
+    if not api_key:
+        raise RuntimeError("RESEND_API_KEY is not configured.")
+
+    resend.api_key = api_key
+
+    return resend.Emails.send({
+        "from": settings.DEFAULT_FROM_EMAIL,
+        "to": [recipient],
+        "subject": subject,
+        "text": message,
+    })
 
 def staff_required(view_func):
     return user_passes_test(lambda u: u.is_authenticated and u.is_active and u.is_staff,
@@ -981,7 +997,7 @@ def support_ticket_create(request):
                         or request.user.username
                     )
 
-                    send_mail(
+                    send_resend_email(
                         subject=(
                             f"New Support Ticket #{ticket.pk} - "
                             f"{ticket.subject}"
@@ -994,11 +1010,7 @@ def support_ticket_create(request):
                             f"Subject: {ticket.subject}\n\n"
                             f"Message:\n{ticket.message}\n"
                         ),
-                        from_email=settings.DEFAULT_FROM_EMAIL,
-                        recipient_list=[
-                            settings.SUPPORT_NOTIFICATION_EMAIL
-                        ],
-                        fail_silently=False,
+                        recipient=settings.SUPPORT_NOTIFICATION_EMAIL,
                     )
 
                 except Exception:
@@ -1118,11 +1130,8 @@ def management_support_tickets(request):
                         or ticket.user.username
                     )
 
-                    send_mail(
-                        subject=(
-                            f"AKLYTE Support Update - "
-                            f"Ticket #{ticket.pk}"
-                        ),
+                    send_resend_email(
+                        subject=f"AKLYTE Support Update - Ticket #{ticket.pk}",
                         message=(
                             f"Hello {customer_name},\n\n"
                             "Our support team has replied to your ticket.\n\n"
@@ -1136,9 +1145,7 @@ def management_support_tickets(request):
                             "Regards,\n"
                             "AKLYTE Support Team"
                         ),
-                        from_email=settings.DEFAULT_FROM_EMAIL,
-                        recipient_list=[ticket.user.email],
-                        fail_silently=False,
+                        recipient=ticket.user.email,
                     )
 
                 except Exception:

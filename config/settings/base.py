@@ -89,6 +89,7 @@ DEFAULT_FROM_EMAIL = env(
     "DEFAULT_FROM_EMAIL",
     default="AKLYTE <support@aklyte.com>"
 )
+RESEND_API_KEY = env("RESEND_API_KEY", default="")
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.resend.com"
