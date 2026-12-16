@@ -11,6 +11,9 @@
 /* =========================================
    AKLYTE PREMIUM PROJECT CATALOG
 ========================================= */
+/* =========================================
+   AKLYTE PREMIUM PROJECT CATALOG
+========================================= */
 
 .product-list-page {
     --primary: #2563eb;
@@ -19,9 +22,11 @@
     --text: #34445d;
     --muted: #8491a5;
     --border: #e7edf4;
+
     background: #ffffff;
     color: var(--text);
     min-height: 70vh;
+    overflow: hidden;
 }
 
 /* =========================================
@@ -117,6 +122,10 @@
 .catalog-content {
     padding: 60px 0 90px;
     background: #fafbfd;
+}
+
+.catalog-content .container {
+    max-width: 1200px;
 }
 
 /* =========================================
@@ -307,7 +316,7 @@
 }
 
 /* =========================================
-   PROJECT GRID SPACING
+   PROJECT GRID
 ========================================= */
 
 .catalog-content .row.g-4 {
@@ -365,90 +374,142 @@
 }
 
 /* =========================================
-   RESPONSIVE DESIGN
+   TABLET RESPONSIVE
 ========================================= */
 
 @media (max-width: 991px) {
+
     .catalog-sidebar {
         position: static;
+        margin-bottom: 10px;
     }
 
     .catalog-content {
         padding-top: 45px;
     }
+
+    .catalog-sidebar {
+        padding: 22px;
+    }
+
 }
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
 
 @media (max-width: 767px) {
+
     .catalog-hero {
-        padding: 65px 0 70px;
+        padding: 60px 0 65px;
     }
 
     .catalog-hero h1 {
-        font-size: 39px;
-    }
-
-    .catalog-search {
-        margin-bottom: 27px;
-    }
-}
-
-@media (max-width: 576px) {
-    .catalog-hero {
-        padding: 52px 0;
-    }
-
-    .catalog-hero h1 {
-        font-size: 33px;
-        letter-spacing: -1px;
-    }
-
-    .catalog-hero p {
-        font-size: 13px;
+        font-size: 36px;
     }
 
     .catalog-content {
         padding: 30px 0 55px;
     }
 
+    /* Search */
+
     .catalog-search {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 9px;
-        padding: 9px;
+        margin-bottom: 25px;
     }
 
-    .catalog-search input {
-        grid-column: 1 / -1;
-        width: 100%;
-        min-height: 47px;
-    }
-
-    .catalog-search .btn-search,
-    .catalog-search .btn-clear {
-        width: 100%;
-        min-width: 0;
-        min-height: 44px;
-        padding: 10px;
-    }
+    /* Category section */
 
     .catalog-sidebar {
-        padding: 20px;
+        position: static;
+        width: 100%;
+        padding: 17px;
+        margin-bottom: 25px;
+        border-radius: 12px;
     }
 
     .sidebar-title {
-        margin-bottom: 18px;
+        font-size: 16px;
+        margin-bottom: 15px;
+        padding-bottom: 13px;
     }
+
+    .sidebar-heading {
+        margin-bottom: 10px;
+    }
+
+    /* Horizontal scrolling categories */
+
+    .category-list {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 9px;
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 3px 2px 10px;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd8eb transparent;
+    }
+
+    .category-list::-webkit-scrollbar {
+        height: 4px;
+    }
+
+    .category-list::-webkit-scrollbar-track {
+        background: #f1f4f8;
+        border-radius: 10px;
+    }
+
+    .category-list::-webkit-scrollbar-thumb {
+        background: #cbd8eb;
+        border-radius: 10px;
+    }
+
+    .category-link {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 10px 15px;
+        border: 1px solid #e7edf5;
+        background: #f8fafc;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .category-link:hover {
+        padding-left: 15px;
+        background: #f1f6ff;
+    }
+
+    .category-link.active {
+        color: #ffffff;
+        background: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .category-link.active::before {
+        display: none;
+    }
+
+    /* Results heading */
 
     .catalog-results-header {
         align-items: flex-start;
         flex-direction: column;
-        gap: 7px;
+        gap: 6px;
         margin-bottom: 18px;
+        padding-bottom: 13px;
     }
 
     .catalog-results-header h2 {
-        font-size: 19px;
+        font-size: 20px;
     }
+
+    /* Project cards grid */
 
     .catalog-content .row.g-4 {
         --bs-gutter-x: 14px;
@@ -462,6 +523,139 @@
     .catalog-empty h3 {
         font-size: 19px;
     }
+
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 576px) {
+
+    .catalog-hero {
+        padding: 48px 0 52px;
+    }
+
+    .catalog-hero h1 {
+        font-size: 31px;
+        letter-spacing: -1px;
+        margin: 15px 0 12px;
+    }
+
+    .catalog-hero p {
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .catalog-label {
+        font-size: 9px;
+        letter-spacing: 1.5px;
+    }
+
+    .catalog-content {
+        padding: 25px 0 45px;
+    }
+
+    /* Search layout */
+
+    .catalog-search {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+        padding: 9px;
+        margin-bottom: 22px;
+    }
+
+    .catalog-search input {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-height: 45px;
+        font-size: 12px;
+    }
+
+    .catalog-search .btn-search,
+    .catalog-search .btn-clear {
+        width: 100%;
+        min-width: 0;
+        min-height: 43px;
+        padding: 9px;
+        font-size: 12px;
+    }
+
+    /* Browse Projects */
+
+    .catalog-sidebar {
+        padding: 15px;
+        margin-bottom: 22px;
+    }
+
+    .sidebar-title {
+        font-size: 15px;
+        margin-bottom: 13px;
+        padding-bottom: 12px;
+    }
+
+    .sidebar-heading {
+        font-size: 9px;
+        margin-bottom: 9px;
+    }
+
+    .category-list {
+        gap: 8px;
+    }
+
+    .category-link {
+        padding: 9px 13px;
+        font-size: 11px;
+    }
+
+    /* Results */
+
+    .catalog-results-header h2 {
+        font-size: 18px;
+    }
+
+    .catalog-results-label {
+        font-size: 11px;
+    }
+
+    /* Grid */
+
+    .catalog-content .row.g-4 {
+        --bs-gutter-x: 12px;
+        --bs-gutter-y: 15px;
+    }
+
+    .catalog-empty {
+        padding: 40px 15px;
+    }
+
+}
+
+/* =========================================
+   EXTRA SMALL DEVICES
+========================================= */
+
+@media (max-width: 380px) {
+
+    .catalog-hero h1 {
+        font-size: 28px;
+    }
+
+    .catalog-sidebar {
+        padding: 13px;
+    }
+
+    .category-link {
+        padding: 8px 11px;
+        font-size: 10px;
+    }
+
+    .catalog-content .row.g-4 {
+        --bs-gutter-x: 10px;
+        --bs-gutter-y: 13px;
+    }
+
 }
 </style>
 

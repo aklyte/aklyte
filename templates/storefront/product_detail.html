@@ -12,6 +12,9 @@
 /* =========================================
    AKLYTE PREMIUM PRODUCT DETAIL DESIGN
 ========================================= */
+/* =========================================
+   AKLYTE PRODUCT DETAIL PAGE
+========================================= */
 
 .product-detail-page {
     --primary: #2563eb;
@@ -21,6 +24,7 @@
     --muted: #7b899d;
     --border: #e7edf4;
     --surface: #f7f9fc;
+
     background: #ffffff;
     color: var(--text);
     overflow: hidden;
@@ -50,9 +54,7 @@
     font-weight: 600;
 }
 
-/* =========================================
-   PRODUCT OVERVIEW
-========================================= */
+/* PRODUCT OVERVIEW */
 
 .product-overview {
     padding: 25px 0 75px;
@@ -62,10 +64,15 @@
     row-gap: 35px;
 }
 
-/* PRODUCT IMAGE */
+/* MAIN PRODUCT IMAGE */
 
 .detail-image-wrapper {
     position: relative;
+    width: 100%;
+    min-height: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: #f4f7fb;
     border: 1px solid var(--border);
     border-radius: 20px;
@@ -77,12 +84,13 @@
     display: block;
     width: 100%;
     height: 450px;
-    object-fit: cover;
-    transition: transform .5s ease;
+    object-fit: contain;
+    object-position: center;
+    transition: transform .4s ease;
 }
 
 .detail-image-wrapper:hover .detail-image {
-    transform: scale(1.025);
+    transform: scale(1.015);
 }
 
 .detail-placeholder {
@@ -131,9 +139,7 @@
     max-width: 570px;
 }
 
-/* =========================================
-   PRICE BOX
-========================================= */
+/* PRICE */
 
 .detail-price-box {
     margin: 27px 0 20px;
@@ -187,9 +193,7 @@
     font-weight: 700;
 }
 
-/* =========================================
-   ACTION BUTTONS
-========================================= */
+/* ACTION BUTTONS */
 
 .detail-actions {
     display: flex;
@@ -230,9 +234,7 @@
     margin-top: 17px;
 }
 
-/* =========================================
-   PROJECT SCREENSHOTS
-========================================= */
+/* PROJECT PREVIEW */
 
 .screenshot-section {
     padding: 20px 0 75px;
@@ -266,12 +268,15 @@
     display: block;
     width: 100%;
     height: 230px;
-    object-fit: cover;
-    transition: transform .4s ease;
+    object-fit: contain;
+    object-position: center;
+    background: #f8fafc;
+    padding: 8px;
+    transition: transform .3s ease;
 }
 
 .screenshot-card:hover img {
-    transform: scale(1.035);
+    transform: scale(1.015);
 }
 
 .screenshot-caption {
@@ -282,17 +287,13 @@
     background: #ffffff;
 }
 
-/* =========================================
-   PRODUCT INFORMATION
-========================================= */
+/* PRODUCT INFORMATION */
 
 .detail-information {
     padding: 70px 0 85px;
     border-top: 1px solid var(--border);
     background: #fafbfd;
 }
-
-/* INFORMATION CARDS */
 
 .detail-section {
     background: #ffffff;
@@ -366,6 +367,7 @@
 .installation-content a {
     color: var(--primary);
     text-decoration: none;
+    overflow-wrap: anywhere;
 }
 
 .detail-text a:hover,
@@ -380,9 +382,7 @@
     font-size: 13px;
 }
 
-/* =========================================
-   TECHNOLOGY SIDEBAR
-========================================= */
+/* TECHNOLOGY SIDEBAR */
 
 .technology-panel {
     position: sticky;
@@ -431,9 +431,7 @@
     overflow-wrap: anywhere;
 }
 
-/* =========================================
-   CUSTOMER REVIEWS
-========================================= */
+/* CUSTOMER REVIEWS */
 
 .reviews-section {
     background: #f4f7fb;
@@ -551,14 +549,16 @@
     margin: 0;
 }
 
-/* =========================================
-   RESPONSIVE DESIGN
-========================================= */
+/* TABLET */
 
 @media (max-width: 991px) {
     .technology-panel {
         position: static;
         margin-top: 10px;
+    }
+
+    .detail-image-wrapper {
+        min-height: 320px;
     }
 
     .detail-image {
@@ -570,13 +570,21 @@
     }
 }
 
+/* MOBILE */
+
 @media (max-width: 767px) {
     .product-overview {
         padding: 10px 0 50px;
     }
 
+    .detail-image-wrapper {
+        min-height: 280px;
+        border-radius: 16px;
+    }
+
     .detail-image {
         height: 330px;
+        object-fit: contain;
     }
 
     .detail-placeholder {
@@ -596,7 +604,8 @@
     }
 
     .screenshot-card img {
-        height: 190px;
+        height: 210px;
+        object-fit: contain;
     }
 
     .detail-information {
@@ -608,14 +617,22 @@
     }
 }
 
+/* SMALL MOBILE */
+
 @media (max-width: 576px) {
     .product-breadcrumb {
         padding: 17px 0;
         font-size: 11px;
     }
 
+    .detail-image-wrapper {
+        min-height: 240px;
+        border-radius: 14px;
+    }
+
     .detail-image {
-        height: 260px;
+        height: 280px;
+        object-fit: contain;
     }
 
     .detail-placeholder {
@@ -654,7 +671,8 @@
     }
 
     .screenshot-card img {
-        height: 150px;
+        height: 190px;
+        padding: 6px;
     }
 
     .detail-section {
